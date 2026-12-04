@@ -251,15 +251,17 @@
           await this._addPart(structure, molscriptRangeExpr(ch, 1, 9999), `dom_B_${ch}`, `Arm B (${ch})`, '#db2777');
         }
       } else if (preset === 'domain' && domains) {
+        const fcA = domains.fc_A || domains.scaffold_Fc;
+        const fcB = domains.fc_B || domains.scaffold_Fc;
         // Fixed Fc scaffold (both chains)
         await this._addPart(
           structure,
-          molscriptRangeExpr('A', domains.scaffold_Fc.start, domains.scaffold_Fc.end),
+          molscriptRangeExpr('A', fcA.start, fcA.end),
           'fc_A', 'Fc Chain A', '#94a3b8'
         );
         await this._addPart(
           structure,
-          molscriptRangeExpr('B', domains.scaffold_Fc.start, domains.scaffold_Fc.end),
+          molscriptRangeExpr('B', fcB.start, fcB.end),
           'fc_B', 'Fc Chain B', '#64748b'
         );
         // Linkers (slightly thicker than Mol* default 0.20)
@@ -356,15 +358,17 @@
         const structure = await this.plugin.builders.structure.createStructure(model);
 
         if (idx === 0) {
+          const fcA = domains.fc_A || domains.scaffold_Fc;
+          const fcB = domains.fc_B || domains.scaffold_Fc;
           // Solid fixed Fc reference once
           await this._addPart(
             structure,
-            molscriptRangeExpr('A', domains.scaffold_Fc.start, domains.scaffold_Fc.end),
+            molscriptRangeExpr('A', fcA.start, fcA.end),
             'fc_ref_A', 'Fc Reference A', '#64748b', { alpha: 0.95 }
           );
           await this._addPart(
             structure,
-            molscriptRangeExpr('B', domains.scaffold_Fc.start, domains.scaffold_Fc.end),
+            molscriptRangeExpr('B', fcB.start, fcB.end),
             'fc_ref_B', 'Fc Reference B', '#475569', { alpha: 0.95 }
           );
         }

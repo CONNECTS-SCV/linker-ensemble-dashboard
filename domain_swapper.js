@@ -209,13 +209,19 @@
       }
     }
 
-    // Renumber primary chain residues to end right before linkerFirstRes (so continuous chain A/B!)
+    // Renumber primary chain residues sequentially from 1..N (works for ANY domain length: 132aa, 227aa, 500aa...)
     const uniqPrimaryRes = Array.from(new Set(primaryAtoms.map((a) => a.resid))).sort((a, b) => a - b);
     const resMap = new Map();
-    const startNum = linkerFirstRes - uniqPrimaryRes.length;
-    uniqPrimaryRes.forEach((r, idx) => resMap.set(r, Math.max(1, startNum + idx)));
+    uniqPrimaryRes.forEach((r, idx) => resMap.set(r, idx + 1));
+    const nPrimary = uniqPrimaryRes.length;
 
-    // Compute distal tip/CDR center: mean of top-25% farthest CA atoms from anchor (works for ANY domain: VHH, scFv, Fab!)
+    // Renumber linker residues immediately after primary domain: (N+1) .. (N+L)
+    const uniqLinkerRes = Array.from(new Set(linkerAtoms.map((a) => a.resid))).sort((a, b) => a - b);
+    const linkerResMap = new Map();
+    uniqLinkerRes.forEach((r, idx) => linkerResMap.set(r, nPrimary + idx + 1));
+    const nLinker = uniqLinkerRes.length;
+
+    // Compute distal tip/CDR center: mean of top-25% farthest CA atoms from anchor
     const anchorPos = dstTrip.CA;
     const allCA = [];
     for (const a of primaryAtoms) {
@@ -241,12 +247,11 @@
       centerWorld[2] /= tipSlice.length;
     }
 
-    const allMobile = [
-      ...primaryAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: resMap.get(a.resid) })),
-      ...linkerAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: a.resid })),
-    ];
+    const mappedPrimary = primaryAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: resMap.get(a.resid) }));
+    const mappedLinker = linkerAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: linkerResMap.get(a.resid) }));
+    const allMobile = [...mappedPrimary, ...mappedLinker];
 
-    // Partner chains (e.g. Light chain of scFv or Fab) get clean unique chain IDs (C/D for Arm A, E/F for Arm B)
+    // Partner chains (e.g. Light chain of Fab) get clean unique chain IDs (C/D for Arm A, E/F for Arm B)
     const partnerOutIds = targetChainId === 'A' ? ['C', 'D', 'G'] : ['E', 'F', 'H'];
     let pIdx = 0;
     const partnerGroups = [];
@@ -258,13 +263,17 @@
     }
 
     return {
-      primaryAtoms: primaryAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: resMap.get(a.resid) })),
-      linkerAtoms: linkerAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: a.resid })),
+      primaryAtoms: mappedPrimary,
+      linkerAtoms: mappedLinker,
       partnerGroups,
       allMobile,
       centerWorld,
-      primaryMinRes: Math.min(...Array.from(resMap.values())),
-      primaryMaxRes: Math.max(...Array.from(resMap.values())),
+      domainStart: 1,
+      domainEnd: nPrimary,
+      linkerStart: nPrimary + 1,
+      linkerEnd: nPrimary + nLinker,
+      fcStart: nPrimary + nLinker + 1,
+      fcEnd: nPrimary + nLinker + 228,
     };
   }
 
@@ -345,26 +354,31 @@
     const writeAtoms = (arr) => {
       for (const a of arr) lines.push(formatAtomLine(a, serial++));
     };
-    const writeRaw = (rawText) => {
+    const writeFcShifted = (rawText, fcStart) => {
+      const fcOffset = fcStart - 139;
       for (const l of rawText.split(/\r?\n/)) {
         if (!l.startsWith('ATOM  ')) continue;
-        lines.push((l.slice(0, 6) + String(serial++).padStart(5, ' ') + l.slice(11)).trimEnd());
+        const oldRes = parseInt(l.slice(22, 26).trim(), 10);
+        const newRes = oldRes + fcOffset;
+        lines.push(
+          (l.slice(0, 6) + String(serial++).padStart(5, ' ') + l.slice(11, 22) + String(newRes).padStart(4, ' ') + l.slice(26)).trimEnd()
+        );
       }
     };
 
     // Chain A: Domain A + Linker A + Fc A
     writeAtoms(armA.primaryAtoms);
     writeAtoms(armA.linkerAtoms);
-    writeRaw(fcAText);
+    writeFcShifted(fcAText, armA.fcStart);
     lines.push('TER');
 
     // Chain B: Domain B + Linker B + Fc B
     writeAtoms(armB.primaryAtoms);
     writeAtoms(armB.linkerAtoms);
-    writeRaw(fcBText);
+    writeFcShifted(fcBText, armB.fcStart);
     lines.push('TER');
 
-    // Partner chains (e.g. Light chains of scFv / Fab)
+    // Partner chains (e.g. Light chains of Fab)
     for (const pg of armA.partnerGroups) {
       writeAtoms(pg.atoms);
       lines.push('TER');

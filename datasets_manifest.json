@@ -366,12 +366,6 @@
           95,
           98
         ]
-      },
-      "modular_parts": {
-        "fc_a": "data/parts/fc_A.pdb",
-        "fc_b": "data/parts/fc_B.pdb",
-        "arm_a_dir": "data/parts/armA",
-        "arm_b_dir": "data/parts/flex_armB"
       }
     },
     {
@@ -795,12 +789,6 @@
           99,
           100
         ]
-      },
-      "modular_parts": {
-        "fc_a": "data/parts/fc_A.pdb",
-        "fc_b": "data/parts/fc_B.pdb",
-        "arm_a_dir": "data/parts/armA",
-        "arm_b_dir": "data/parts/mixed_armB"
       }
     }
   ],
@@ -1255,30 +1243,33 @@
   "domain_presets": [
     {
       "id": "scfv",
-      "name": "scFv (VH+VL 예시)",
-      "file": "scfv_example.pdb",
-      "default_chain": "H",
-      "default_resid": 119,
-      "desc": "항체 가변부 Fv (VH 119aa + VL 107aa)",
-      "pdb_url": "data/presets/scfv_example.pdb"
+      "name": "scFv — 1QOK (MFE-23)",
+      "file": "1QOK_scFv.pdb",
+      "default_chain": "A",
+      "default_resid": 227,
+      "pdb_code": "1QOK",
+      "desc": "RCSB 1QOK Chain A (227aa scFv)",
+      "pdb_url": "data/presets/1QOK_scFv.pdb"
     },
     {
       "id": "vhh",
-      "name": "VHH (나노바디 예시)",
-      "file": "vhh_example.pdb",
+      "name": "VHH — 1MEL (cAb-Lys3)",
+      "file": "1MEL_VHH.pdb",
       "default_chain": "A",
-      "default_resid": 125,
-      "desc": "단일 도메인 나노바디 (125aa)",
-      "pdb_url": "data/presets/vhh_example.pdb"
+      "default_resid": 132,
+      "pdb_code": "1MEL",
+      "desc": "RCSB 1MEL Chain A (132aa VHH, 항원 제외)",
+      "pdb_url": "data/presets/1MEL_VHH.pdb"
     },
     {
       "id": "fab",
-      "name": "Fab (중쇄+경쇄 예시)",
-      "file": "fab_example.pdb",
+      "name": "Fab — 1N8Z (Trastuzumab)",
+      "file": "1N8Z_Fab.pdb",
       "default_chain": "H",
-      "default_resid": 221,
-      "desc": "전체 Fab 도메인 (Heavy 221aa + Light 214aa)",
-      "pdb_url": "data/presets/fab_example.pdb"
+      "default_resid": 220,
+      "pdb_code": "1N8Z",
+      "desc": "RCSB 1N8Z Heavy+Light (220+214aa, HER2 제외)",
+      "pdb_url": "data/presets/1N8Z_Fab.pdb"
     }
   ],
   "fc_parts": {

@@ -12,8 +12,8 @@
     presetCache: new Map(),
     customDomains: { A: null, B: null },
     swapConfig: {
-      A: { id: 'scfv', name: 'scFv', chain: 'H', resid: 119 },
-      B: { id: 'vhh', name: 'VHH', chain: 'A', resid: 125 },
+      A: { id: 'scfv', name: '1QOK scFv', chain: 'A', resid: 227 },
+      B: { id: 'vhh', name: '1MEL VHH', chain: 'A', resid: 132 },
     },
     swappedContext: null,
     dataset: null,
@@ -211,26 +211,11 @@
 
     const cfgA = state.swapConfig.A;
     const cfgB = state.swapConfig.B;
-    const labelA = cfgA.id === 'scfv' ? 'scFv' : cfgA.id === 'vhh' ? 'VHH' : cfgA.id === 'fab' ? 'Fab' : cfgA.name;
-    const labelB = cfgB.id === 'scfv' ? 'scFv' : cfgB.id === 'vhh' ? 'VHH' : cfgB.id === 'fab' ? 'Fab' : cfgB.name;
+    const labelA = cfgA.id === 'scfv' ? '1QOK scFv' : cfgA.id === 'vhh' ? '1MEL VHH' : cfgA.id === 'fab' ? '1N8Z Fab' : cfgA.name;
+    const labelB = cfgB.id === 'scfv' ? '1QOK scFv' : cfgB.id === 'vhh' ? '1MEL VHH' : cfgB.id === 'fab' ? '1N8Z Fab' : cfgB.name;
     $('swap-status-badge').textContent = `${labelA} + ${labelB}`;
     $('legend-a-name').textContent = `${labelA} (A)`;
     $('legend-b-name').textContent = `${labelB} (B)`;
-
-    // Fast path: native VHH + VHH with default anchors -> use original precomputed ensemble
-    if (cfgA.id === 'vhh' && cfgB.id === 'vhh' && cfgA.resid === 125 && cfgB.resid === 125) {
-      state.swappedContext = null;
-      state.spatial = await getSpatialData(state.dataset);
-      state.filterA = 'all';
-      state.filterB = 'all';
-      populateFilters();
-      renderRepList();
-      applyFilters();
-      const rep0 = state.dataset.representatives[0];
-      const m0 = state.spatial.models.find((m) => m.id === rep0?.model_id) || state.filteredModels[0];
-      if (m0) await selectModel(m0, false);
-      return;
-    }
 
     const lp = state.dataset.linker_parts;
     if (!lp) return;
@@ -370,8 +355,12 @@
       const swappedDomains = {
         ...state.dataset.domains,
         is_swapped: true,
-        domain_A: { ...state.dataset.domains.domain_A, start: sampleA.primaryMinRes, end: sampleA.primaryMaxRes },
-        domain_B: { ...state.dataset.domains.domain_B, start: sampleB.primaryMinRes, end: sampleB.primaryMaxRes },
+        domain_A: { ...state.dataset.domains.domain_A, start: sampleA.domainStart, end: sampleA.domainEnd },
+        linker_A: { ...state.dataset.domains.linker_A, start: sampleA.linkerStart, end: sampleA.linkerEnd },
+        fc_A: { start: sampleA.fcStart, end: sampleA.fcEnd },
+        domain_B: { ...state.dataset.domains.domain_B, start: sampleB.domainStart, end: sampleB.domainEnd },
+        linker_B: { ...state.dataset.domains.linker_B, start: sampleB.linkerStart, end: sampleB.linkerEnd },
+        fc_B: { start: sampleB.fcStart, end: sampleB.fcEnd },
       };
 
       const sig = `${state.dataset.id}:${cfgA.id}:${cfgA.chain}:${cfgA.resid}:${cfgB.id}:${cfgB.chain}:${cfgB.resid}`;
