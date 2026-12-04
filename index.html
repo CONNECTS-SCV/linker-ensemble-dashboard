@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mol* Linker–Domain Ensemble Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@4.11.0/build/viewer/molstar.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Linker Ensemble</div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="explorer">구조 탐색</button>
+      <button class="nav-tab" data-tab="compare">링커 비교</button>
+      <button class="nav-tab" data-tab="rmsf">백본 RMSF</button>
+    </nav>
+
+    <div class="topbar-right"></div>
+  </header>
+
+  <!-- TAB 1: Explorer (Mol* + Spatial KDE + Smooth Density Plots) -->
+  <main id="tab-explorer" class="view-pane active">
+    <div class="explorer-grid">
+      <!-- Left Sidebar -->
+      <aside class="panel-left">
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">데이터셋 선택</span>
+            <span class="rep-badge" id="ds-count-badge">-</span>
+          </div>
+          <select id="dataset-select"></select>
+          <div class="seq-box" id="linker-seq-box">
+            <div class="seq-row">
+              <span><span class="dot" style="background:var(--arm-a)"></span> Arm A</span>
+              <span id="seq-a">-</span>
+            </div>
+            <div class="seq-row">
+              <span><span class="dot" style="background:var(--arm-b)"></span> Arm B</span>
+              <span id="seq-b">-</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">필터 & 표시 설정</span>
+            <button class="btn btn-sm" id="btn-reset-filter">초기화</button>
+          </div>
+          <div class="row-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" for="filter-a">Frame A</label>
+              <select id="filter-a"></select>
+            </div>
+            <div>
+              <label class="field-label" for="filter-b">Frame B</label>
+              <select id="filter-b"></select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="color-preset">Mol* 컬러링</label>
+            <select id="color-preset">
+              <option value="domain">도메인별 (Fc/링커/VHH/CDR)</option>
+              <option value="chain">체인별 (A / B)</option>
+              <option value="secondary">이차구조</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+          <div class="card-header">
+            <span class="card-title">대표 구조 20개 (K-means)</span>
+            <span class="rep-badge" id="rep-status">1 / 20</span>
+          </div>
+          <div class="btn-group" style="margin-bottom:8px;">
+            <button class="btn btn-sm" id="btn-play-reps">▶ 재생</button>
+            <button class="btn btn-sm" id="btn-overlay-reps">대표 20개 중첩</button>
+          </div>
+          <div class="rep-list" id="rep-list" style="flex:1; max-height:none;"></div>
+        </section>
+      </aside>
+
+      <!-- Center Mol* Stage -->
+      <section class="panel-center">
+        <div class="molstar-toolbar">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <strong id="selected-model-title" style="font-size:13.5px; color:var(--text);">구조 로딩 중...</strong>
+            <span class="rep-badge" id="selected-model-tag">-</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-sm" id="btn-prev-model">◀ 이전</button>
+            <button class="btn btn-sm" id="btn-next-model">다음 ▶</button>
+            <a class="btn btn-sm primary" id="btn-download-pdb" href="#" download>PDB 저장</a>
+          </div>
+        </div>
+
+        <div class="molstar-stage">
+          <div class="viewer-loading" id="molstar-loading">
+            <span id="molstar-loading-text">Mol* 구조 불러오는 중...</span>
+          </div>
+          <div id="molstar-container"></div>
+          <canvas id="molstar-overlay-canvas"></canvas>
+          <div class="legend-overlay" id="domain-legend">
+            <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>Fc (고정)</span>
+            <span class="legend-item"><span class="dot" style="background:#d97706"></span>Linker A</span>
+            <span class="legend-item"><span class="dot" style="background:#ea580c"></span>Linker B</span>
+            <span class="legend-item"><span class="dot" style="background:#0d9488"></span>VHH A</span>
+            <span class="legend-item"><span class="dot" style="background:#e11d48"></span>VHH B</span>
+            <span class="legend-item"><span class="dot" style="background:#0284c7"></span>CDR A</span>
+            <span class="legend-item"><span class="dot" style="background:#ca8a04"></span>CDR B</span>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-box interactive-metric" data-metric="pair" title="마우스 오버: 3D 뷰어에 CDR A–B 점선 표시 (클릭 시 고정)">
+            <div class="metric-label">
+              <span>CDR A–B 거리</span>
+              <span class="metric-hint">3D 보기</span>
+            </div>
+            <div class="metric-val" id="m-cdr-dist" style="color:var(--accent)">-</div>
+          </div>
+          <div class="metric-box interactive-metric" data-metric="armA" title="마우스 오버: 3D 뷰어에 힌지 SG_A–CDR A 점선 표시 (클릭 시 고정)">
+            <div class="metric-label">
+              <span>Arm A (SG–CDR)</span>
+              <span class="metric-hint">3D 보기</span>
+            </div>
+            <div class="metric-val" id="m-arm-a" style="color:var(--arm-a)">-</div>
+          </div>
+          <div class="metric-box interactive-metric" data-metric="armB" title="마우스 오버: 3D 뷰어에 힌지 SG_B–CDR B 점선 표시 (클릭 시 고정)">
+            <div class="metric-label">
+              <span>Arm B (SG–CDR)</span>
+              <span class="metric-hint">3D 보기</span>
+            </div>
+            <div class="metric-val" id="m-arm-b" style="color:var(--arm-b)">-</div>
+          </div>
+          <div class="metric-box interactive-metric" data-metric="dihedral" title="마우스 오버: 3D 뷰어에 4점 이면각 축(CDR_A–SG_A–SG_B–CDR_B) 표시 (클릭 시 고정)">
+            <div class="metric-label">
+              <span>4점 이면각</span>
+              <span class="metric-hint">3D 보기</span>
+            </div>
+            <div class="metric-val" id="m-dihedral" style="color:var(--purple)">-</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Analysis Dock -->
+      <aside class="panel-right">
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">CDR 공간 분포 + 2D KDE</span>
+            <div class="btn-group">
+              <button class="btn btn-sm active-toggle" data-proj="xy">Z(XY)</button>
+              <button class="btn btn-sm" data-proj="xz">Y(XZ)</button>
+              <button class="btn btn-sm" data-proj="yz">X(YZ)</button>
+            </div>
+          </div>
+          <div class="plot-wrap" style="height:295px;">
+            <canvas id="canvas-spatial"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">CDR A–B 거리 분포 (Å)</span>
+            <span class="rep-badge" id="stat-cdr-dist">-</span>
+          </div>
+          <div class="plot-wrap" style="height:122px;">
+            <canvas id="canvas-hist-pair"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">각 팔 도달 거리 SG–CDR (Å)</span>
+            <span class="rep-badge" id="stat-arm-dist">-</span>
+          </div>
+          <div class="plot-wrap" style="height:122px;">
+            <canvas id="canvas-hist-arms"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">4점 이면각 CDR_A–SG_A–SG_B–CDR_B (°)</span>
+            <span class="rep-badge" id="stat-dihedral">-</span>
+          </div>
+          <div class="plot-wrap" style="height:122px;">
+            <canvas id="canvas-hist-dih"></canvas>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- TAB 2: Compare Linkers -->
+  <section id="tab-compare" class="view-pane">
+    <div class="compare-scroll">
+      <div class="linker-chip-bar" id="compare-chip-bar"></div>
+
+      <div class="compare-main-grid">
+        <div class="compare-curves-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">CDR A–B 거리 분포 (정규화 밀도)</span>
+            </div>
+            <div class="plot-wrap">
+              <canvas id="cmp-pair-dist"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Arm B 도달 거리 SG_B–CDR_B (Å)</span>
+            </div>
+            <div class="plot-wrap">
+              <canvas id="cmp-arm-b"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">4점 이면각 분포 (°)</span>
+            </div>
+            <div class="plot-wrap">
+              <canvas id="cmp-dihedral"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-spatial-grid" id="compare-spatial-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Linker Backbone RMSF (B-factor Colormap + Compact Heatmap) -->
+  <section id="tab-rmsf" class="view-pane">
+    <div class="rmsf-layout">
+      <div class="rmsf-viewers">
+        <div class="rmsf-viewer-card">
+          <div class="rmsf-viewer-head">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <select id="rmsf-linker-sel-0" style="width:auto; font-weight:700; color:#2563eb;"></select>
+              <span class="rep-badge" id="rmsf-stat-0">-</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <select id="rmsf-conf-sel-0" style="width:165px;"></select>
+              <button class="btn btn-sm" id="rmsf-prev-0">◀</button>
+              <button class="btn btn-sm" id="rmsf-next-0">▶</button>
+              <button class="btn btn-sm" id="rmsf-play-0">▶ 재생</button>
+            </div>
+          </div>
+          <div class="rmsf-mol-host" id="molstar-rmsf-0"></div>
+        </div>
+
+        <div class="rmsf-viewer-card">
+          <div class="rmsf-viewer-head">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <select id="rmsf-linker-sel-1" style="width:auto; font-weight:700; color:#ea580c;"></select>
+              <span class="rep-badge" id="rmsf-stat-1">-</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <select id="rmsf-conf-sel-1" style="width:165px;"></select>
+              <button class="btn btn-sm" id="rmsf-prev-1">◀</button>
+              <button class="btn btn-sm" id="rmsf-next-1">▶</button>
+              <button class="btn btn-sm" id="rmsf-play-1">▶ 재생</button>
+            </div>
+          </div>
+          <div class="rmsf-mol-host" id="molstar-rmsf-1"></div>
+        </div>
+      </div>
+
+      <div class="card rmsf-bottom-card">
+        <div class="rmsf-bottom-header">
+          <span class="card-title">잔기별 백본 RMSF (Å)</span>
+          <div class="rmsf-colorbar-wrap">
+            <span>1 Å (Rigid)</span>
+            <div class="rmsf-colorbar"></div>
+            <span>8 Å (Flexible)</span>
+          </div>
+        </div>
+        <div id="rmsf-heatmap-container" class="rmsf-heatmap-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="plot-tooltip" id="plot-tooltip"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/molstar@4.11.0/build/viewer/molstar.js"></script>
+  <script src="molstar_controller.js"></script>
+  <script src="plots.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

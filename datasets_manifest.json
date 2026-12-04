@@ -1,0 +1,1082 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Linker Ensemble",
+  "datasets": [
+    {
+      "id": "flex_100x100",
+      "name": "Flexible / Flexible (100×100)",
+      "short_name": "GGGGS / GGGGS",
+      "linker_A": "GGGGSGGGGSGGGGS",
+      "linker_B": "GGGGSGGGGSGGGGS",
+      "total_combinations": 10000,
+      "single_A_clear": 22,
+      "single_B_clear": 26,
+      "valid_count": 482,
+      "spatial_data_url": "data/spatial/flex_100x100.json",
+      "pdb_base_url": "./",
+      "domains": {
+        "scaffold_Fc": {
+          "chains": [
+            "A",
+            "B"
+          ],
+          "start": 139,
+          "end": 366,
+          "label": "Hinge–Fc (Fixed)",
+          "color": "#64748b"
+        },
+        "linker_A": {
+          "chains": [
+            "A"
+          ],
+          "start": 125,
+          "end": 138,
+          "label": "Linker A",
+          "color": "#f59e0b"
+        },
+        "linker_B": {
+          "chains": [
+            "B"
+          ],
+          "start": 125,
+          "end": 138,
+          "label": "Linker B",
+          "color": "#f97316"
+        },
+        "domain_A": {
+          "chains": [
+            "A"
+          ],
+          "start": 1,
+          "end": 124,
+          "label": "VHH A",
+          "color": "#10b981"
+        },
+        "domain_B": {
+          "chains": [
+            "B"
+          ],
+          "start": 1,
+          "end": 124,
+          "label": "VHH B",
+          "color": "#ef4444"
+        },
+        "cdr_A": {
+          "chains": [
+            "A"
+          ],
+          "residues": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "label": "CDR A",
+          "color": "#34d399"
+        },
+        "cdr_B": {
+          "chains": [
+            "B"
+          ],
+          "residues": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "label": "CDR B",
+          "color": "#fb7185"
+        }
+      },
+      "representatives": [
+        {
+          "cluster": 0,
+          "member_count": 13,
+          "frame_A": 84,
+          "frame_B": 91,
+          "model_id": "A_frame_084_B_frame_091",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 1,
+          "member_count": 20,
+          "frame_A": 39,
+          "frame_B": 92,
+          "model_id": "A_frame_039_B_frame_092",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 2,
+          "member_count": 26,
+          "frame_A": 89,
+          "frame_B": 72,
+          "model_id": "A_frame_089_B_frame_072",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 3,
+          "member_count": 24,
+          "frame_A": 53,
+          "frame_B": 83,
+          "model_id": "A_frame_053_B_frame_083",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 4,
+          "member_count": 30,
+          "frame_A": 11,
+          "frame_B": 32,
+          "model_id": "A_frame_011_B_frame_032",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 5,
+          "member_count": 27,
+          "frame_A": 53,
+          "frame_B": 72,
+          "model_id": "A_frame_053_B_frame_072",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 6,
+          "member_count": 25,
+          "frame_A": 1,
+          "frame_B": 39,
+          "model_id": "A_frame_001_B_frame_039",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 7,
+          "member_count": 33,
+          "frame_A": 95,
+          "frame_B": 32,
+          "model_id": "A_frame_095_B_frame_032",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 8,
+          "member_count": 19,
+          "frame_A": 39,
+          "frame_B": 44,
+          "model_id": "A_frame_039_B_frame_044",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 9,
+          "member_count": 19,
+          "frame_A": 89,
+          "frame_B": 83,
+          "model_id": "A_frame_089_B_frame_083",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 10,
+          "member_count": 19,
+          "frame_A": 79,
+          "frame_B": 11,
+          "model_id": "A_frame_079_B_frame_011",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 11,
+          "member_count": 25,
+          "frame_A": 75,
+          "frame_B": 95,
+          "model_id": "A_frame_075_B_frame_095",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 12,
+          "member_count": 20,
+          "frame_A": 75,
+          "frame_B": 67,
+          "model_id": "A_frame_075_B_frame_067",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 13,
+          "member_count": 17,
+          "frame_A": 90,
+          "frame_B": 83,
+          "model_id": "A_frame_090_B_frame_083",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 14,
+          "member_count": 30,
+          "frame_A": 75,
+          "frame_B": 44,
+          "model_id": "A_frame_075_B_frame_044",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 15,
+          "member_count": 9,
+          "frame_A": 39,
+          "frame_B": 91,
+          "model_id": "A_frame_039_B_frame_091",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 16,
+          "member_count": 42,
+          "frame_A": 75,
+          "frame_B": 92,
+          "model_id": "A_frame_075_B_frame_092",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 17,
+          "member_count": 23,
+          "frame_A": 92,
+          "frame_B": 11,
+          "model_id": "A_frame_092_B_frame_011",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 18,
+          "member_count": 26,
+          "frame_A": 75,
+          "frame_B": 64,
+          "model_id": "A_frame_075_B_frame_064",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 19,
+          "member_count": 35,
+          "frame_A": 92,
+          "frame_B": 32,
+          "model_id": "A_frame_092_B_frame_032",
+          "pdb_url": ""
+        }
+      ],
+      "accent_color": "#2563eb",
+      "modular_parts": {
+        "fc_a": "data/parts/fc_A.pdb",
+        "fc_b": "data/parts/fc_B.pdb",
+        "arm_a_dir": "data/parts/armA",
+        "arm_b_dir": "data/parts/flex_armB"
+      }
+    },
+    {
+      "id": "mixed_100x100",
+      "name": "Mixed: Flexible / Rigid (100×100)",
+      "short_name": "GGGGS / GAP...S",
+      "linker_A": "GGGGSGGGGSGGGGS",
+      "linker_B": "GAPAPAPAPAPAPAS",
+      "total_combinations": 10000,
+      "single_A_clear": 22,
+      "single_B_clear": 83,
+      "valid_count": 1724,
+      "spatial_data_url": "data/spatial/mixed_100x100.json",
+      "pdb_base_url": "./",
+      "domains": {
+        "scaffold_Fc": {
+          "chains": [
+            "A",
+            "B"
+          ],
+          "start": 139,
+          "end": 366,
+          "label": "Hinge–Fc (Fixed)",
+          "color": "#64748b"
+        },
+        "linker_A": {
+          "chains": [
+            "A"
+          ],
+          "start": 125,
+          "end": 138,
+          "label": "Linker A",
+          "color": "#f59e0b"
+        },
+        "linker_B": {
+          "chains": [
+            "B"
+          ],
+          "start": 125,
+          "end": 138,
+          "label": "Linker B",
+          "color": "#f97316"
+        },
+        "domain_A": {
+          "chains": [
+            "A"
+          ],
+          "start": 1,
+          "end": 124,
+          "label": "VHH A",
+          "color": "#10b981"
+        },
+        "domain_B": {
+          "chains": [
+            "B"
+          ],
+          "start": 1,
+          "end": 124,
+          "label": "VHH B",
+          "color": "#ef4444"
+        },
+        "cdr_A": {
+          "chains": [
+            "A"
+          ],
+          "residues": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "label": "CDR A",
+          "color": "#34d399"
+        },
+        "cdr_B": {
+          "chains": [
+            "B"
+          ],
+          "residues": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "label": "CDR B",
+          "color": "#fb7185"
+        }
+      },
+      "representatives": [
+        {
+          "cluster": 0,
+          "member_count": 146,
+          "frame_A": 75,
+          "frame_B": 59,
+          "model_id": "A_frame_075_B_frame_059",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 1,
+          "member_count": 139,
+          "frame_A": 75,
+          "frame_B": 20,
+          "model_id": "A_frame_075_B_frame_020",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 2,
+          "member_count": 94,
+          "frame_A": 53,
+          "frame_B": 44,
+          "model_id": "A_frame_053_B_frame_044",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 3,
+          "member_count": 71,
+          "frame_A": 39,
+          "frame_B": 20,
+          "model_id": "A_frame_039_B_frame_020",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 4,
+          "member_count": 129,
+          "frame_A": 75,
+          "frame_B": 75,
+          "model_id": "A_frame_075_B_frame_075",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 5,
+          "member_count": 59,
+          "frame_A": 39,
+          "frame_B": 38,
+          "model_id": "A_frame_039_B_frame_038",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 6,
+          "member_count": 117,
+          "frame_A": 75,
+          "frame_B": 6,
+          "model_id": "A_frame_075_B_frame_006",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 7,
+          "member_count": 108,
+          "frame_A": 39,
+          "frame_B": 89,
+          "model_id": "A_frame_039_B_frame_089",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 8,
+          "member_count": 74,
+          "frame_A": 51,
+          "frame_B": 11,
+          "model_id": "A_frame_051_B_frame_011",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 9,
+          "member_count": 65,
+          "frame_A": 39,
+          "frame_B": 75,
+          "model_id": "A_frame_039_B_frame_075",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 10,
+          "member_count": 88,
+          "frame_A": 39,
+          "frame_B": 100,
+          "model_id": "A_frame_039_B_frame_100",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 11,
+          "member_count": 57,
+          "frame_A": 51,
+          "frame_B": 98,
+          "model_id": "A_frame_051_B_frame_098",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 12,
+          "member_count": 98,
+          "frame_A": 89,
+          "frame_B": 44,
+          "model_id": "A_frame_089_B_frame_044",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 13,
+          "member_count": 110,
+          "frame_A": 75,
+          "frame_B": 100,
+          "model_id": "A_frame_075_B_frame_100",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 14,
+          "member_count": 71,
+          "frame_A": 53,
+          "frame_B": 52,
+          "model_id": "A_frame_053_B_frame_052",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 15,
+          "member_count": 57,
+          "frame_A": 39,
+          "frame_B": 15,
+          "model_id": "A_frame_039_B_frame_015",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 16,
+          "member_count": 44,
+          "frame_A": 51,
+          "frame_B": 65,
+          "model_id": "A_frame_051_B_frame_065",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 17,
+          "member_count": 62,
+          "frame_A": 53,
+          "frame_B": 85,
+          "model_id": "A_frame_053_B_frame_085",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 18,
+          "member_count": 60,
+          "frame_A": 53,
+          "frame_B": 11,
+          "model_id": "A_frame_053_B_frame_011",
+          "pdb_url": ""
+        },
+        {
+          "cluster": 19,
+          "member_count": 75,
+          "frame_A": 84,
+          "frame_B": 15,
+          "model_id": "A_frame_084_B_frame_015",
+          "pdb_url": ""
+        }
+      ],
+      "accent_color": "#7c3aed",
+      "modular_parts": {
+        "fc_a": "data/parts/fc_A.pdb",
+        "fc_b": "data/parts/fc_B.pdb",
+        "arm_a_dir": "data/parts/armA",
+        "arm_b_dir": "data/parts/mixed_armB"
+      }
+    }
+  ],
+  "rmsf_linkers": [
+    {
+      "id": "rmsf_flexible",
+      "name": "Flexible (GGGGS)₃",
+      "rep_time_ns": 7.1,
+      "color": "#2563eb",
+      "sequence": "GGGGSGGGGSGGGGS",
+      "pdb_url": "data/rmsf/rmsf_flexible/GGGGSGGGGSGGGGS_backbone_RMSF.pdb",
+      "mean_rmsf": 4.4815,
+      "min_rmsf": 2.78,
+      "max_rmsf": 8.06,
+      "per_residue": [
+        {
+          "resid": 1,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 7.61,
+          "bb_mean_rmsf": 7.1275
+        },
+        {
+          "resid": 2,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 5.82,
+          "bb_mean_rmsf": 5.6175
+        },
+        {
+          "resid": 3,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.75,
+          "bb_mean_rmsf": 4.4675
+        },
+        {
+          "resid": 4,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.66,
+          "bb_mean_rmsf": 4.2975
+        },
+        {
+          "resid": 5,
+          "resname": "SER",
+          "aa": "S",
+          "ca_rmsf": 4.18,
+          "bb_mean_rmsf": 3.92
+        },
+        {
+          "resid": 6,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 3.21,
+          "bb_mean_rmsf": 3.0275
+        },
+        {
+          "resid": 7,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 3.27,
+          "bb_mean_rmsf": 3.1325
+        },
+        {
+          "resid": 8,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.07,
+          "bb_mean_rmsf": 3.7725
+        },
+        {
+          "resid": 9,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.73,
+          "bb_mean_rmsf": 4.505
+        },
+        {
+          "resid": 10,
+          "resname": "SER",
+          "aa": "S",
+          "ca_rmsf": 4.49,
+          "bb_mean_rmsf": 4.25
+        },
+        {
+          "resid": 11,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 3.92,
+          "bb_mean_rmsf": 3.715
+        },
+        {
+          "resid": 12,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.03,
+          "bb_mean_rmsf": 3.785
+        },
+        {
+          "resid": 13,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.3,
+          "bb_mean_rmsf": 4.0375
+        },
+        {
+          "resid": 14,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 4.99,
+          "bb_mean_rmsf": 4.9575
+        },
+        {
+          "resid": 15,
+          "resname": "SER",
+          "aa": "S",
+          "ca_rmsf": 6.43,
+          "bb_mean_rmsf": 6.61
+        }
+      ],
+      "remarks": [
+        "LINKER GGGGSGGGGSGGGGS",
+        "SOURCE PROJECT 63b5e5f3-3781-4d07-8dd2-40ea36fd7004",
+        "B-FACTOR COLUMN STORES ATOM RMSF IN ANGSTROMS, NOT THERMAL B.",
+        "100 FRAMES: 0.1 TO 10.0 NS; INITIAL 0 NS EXCLUDED.",
+        "EQUAL-WEIGHT LEAST-SQUARES FIT OF N CA C O TO FIRST USED FRAME.",
+        "RMSF ABOUT EACH ALIGNED BACKBONE ATOM MEAN; 60 ATOMS.",
+        "NON-BACKBONE ATOMS HAVE ZERO AS NOT-CALCULATED PLACEHOLDER.",
+        "HEAVY-ATOM MODEL; HYDROGENS OMITTED.",
+        "REPRESENTATIVE SOURCE FRAME 71, TIME 7.1 NS.",
+        "REPRESENTATIVE IS OBSERVED FRAME CLOSEST TO MEAN BACKBONE.",
+        "BACKBONE RMSF MIN 2.7845 MEAN 4.4818 MAX 8.0565 A."
+      ],
+      "conformations": [
+        {
+          "id": "mean_rep",
+          "label": "평균 대표 (7.1 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/GGGGSGGGGSGGGGS_backbone_RMSF.pdb"
+        },
+        {
+          "id": "c00",
+          "label": "Cluster 00 (2.4 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_00_frame_024.pdb"
+        },
+        {
+          "id": "c01",
+          "label": "Cluster 01 (7.8 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_01_frame_078.pdb"
+        },
+        {
+          "id": "c02",
+          "label": "Cluster 02 (4.9 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_02_frame_049.pdb"
+        },
+        {
+          "id": "c03",
+          "label": "Cluster 03 (3.5 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_03_frame_035.pdb"
+        },
+        {
+          "id": "c04",
+          "label": "Cluster 04 (9.0 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_04_frame_090.pdb"
+        },
+        {
+          "id": "c05",
+          "label": "Cluster 05 (6.3 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_05_frame_063.pdb"
+        },
+        {
+          "id": "c06",
+          "label": "Cluster 06 (9.9 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_06_frame_099.pdb"
+        },
+        {
+          "id": "c07",
+          "label": "Cluster 07 (7.2 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_07_frame_072.pdb"
+        },
+        {
+          "id": "c08",
+          "label": "Cluster 08 (6.4 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_08_frame_064.pdb"
+        },
+        {
+          "id": "c09",
+          "label": "Cluster 09 (1.0 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_09_frame_010.pdb"
+        },
+        {
+          "id": "c10",
+          "label": "Cluster 10 (7.1 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_10_frame_071.pdb"
+        },
+        {
+          "id": "c11",
+          "label": "Cluster 11 (9.1 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_11_frame_091.pdb"
+        },
+        {
+          "id": "c12",
+          "label": "Cluster 12 (2.7 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_12_frame_027.pdb"
+        },
+        {
+          "id": "c13",
+          "label": "Cluster 13 (2.0 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_13_frame_020.pdb"
+        },
+        {
+          "id": "c14",
+          "label": "Cluster 14 (9.4 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_14_frame_094.pdb"
+        },
+        {
+          "id": "c15",
+          "label": "Cluster 15 (0.5 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_15_frame_005.pdb"
+        },
+        {
+          "id": "c16",
+          "label": "Cluster 16 (6.6 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_16_frame_066.pdb"
+        },
+        {
+          "id": "c17",
+          "label": "Cluster 17 (8.3 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_17_frame_083.pdb"
+        },
+        {
+          "id": "c18",
+          "label": "Cluster 18 (5.9 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_18_frame_059.pdb"
+        },
+        {
+          "id": "c19",
+          "label": "Cluster 19 (8.0 ns)",
+          "pdb_url": "data/rmsf/rmsf_flexible/cluster_19_frame_080.pdb"
+        }
+      ]
+    },
+    {
+      "id": "rmsf_rigid",
+      "name": "Rigid GAP(AP)₅AS",
+      "rep_time_ns": 9.2,
+      "color": "#ea580c",
+      "sequence": "GAPAPAPAPAPAPAS",
+      "pdb_url": "data/rmsf/rmsf_rigid/GAPAPAPAPAPAPAS_backbone_RMSF.pdb",
+      "mean_rmsf": 2.4035,
+      "min_rmsf": 1.41,
+      "max_rmsf": 5.48,
+      "per_residue": [
+        {
+          "resid": 1,
+          "resname": "GLY",
+          "aa": "G",
+          "ca_rmsf": 3.92,
+          "bb_mean_rmsf": 3.6475
+        },
+        {
+          "resid": 2,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 2.52,
+          "bb_mean_rmsf": 2.345
+        },
+        {
+          "resid": 3,
+          "resname": "PRO",
+          "aa": "P",
+          "ca_rmsf": 2.04,
+          "bb_mean_rmsf": 1.9225
+        },
+        {
+          "resid": 4,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 2.07,
+          "bb_mean_rmsf": 1.76
+        },
+        {
+          "resid": 5,
+          "resname": "PRO",
+          "aa": "P",
+          "ca_rmsf": 2.11,
+          "bb_mean_rmsf": 1.935
+        },
+        {
+          "resid": 6,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 2.35,
+          "bb_mean_rmsf": 2.0
+        },
+        {
+          "resid": 7,
+          "resname": "PRO",
+          "aa": "P",
+          "ca_rmsf": 2.28,
+          "bb_mean_rmsf": 2.285
+        },
+        {
+          "resid": 8,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 1.99,
+          "bb_mean_rmsf": 1.97
+        },
+        {
+          "resid": 9,
+          "resname": "PRO",
+          "aa": "P",
+          "ca_rmsf": 3.11,
+          "bb_mean_rmsf": 2.6875
+        },
+        {
+          "resid": 10,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 2.62,
+          "bb_mean_rmsf": 2.4075
+        },
+        {
+          "resid": 11,
+          "resname": "PRO",
+          "aa": "P",
+          "ca_rmsf": 2.01,
+          "bb_mean_rmsf": 2.025
+        },
+        {
+          "resid": 12,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 2.0,
+          "bb_mean_rmsf": 1.6675
+        },
+        {
+          "resid": 13,
+          "resname": "PRO",
+          "aa": "P",
+          "ca_rmsf": 2.15,
+          "bb_mean_rmsf": 2.01
+        },
+        {
+          "resid": 14,
+          "resname": "ALA",
+          "aa": "A",
+          "ca_rmsf": 2.65,
+          "bb_mean_rmsf": 2.825
+        },
+        {
+          "resid": 15,
+          "resname": "SER",
+          "aa": "S",
+          "ca_rmsf": 4.28,
+          "bb_mean_rmsf": 4.565
+        }
+      ],
+      "remarks": [
+        "LINKER GAPAPAPAPAPAPAS",
+        "SOURCE PROJECT fee94e2a-752c-4716-a1d1-68588df61e25",
+        "B-FACTOR COLUMN STORES ATOM RMSF IN ANGSTROMS, NOT THERMAL B.",
+        "100 FRAMES: 0.1 TO 10.0 NS; INITIAL 0 NS EXCLUDED.",
+        "EQUAL-WEIGHT LEAST-SQUARES FIT OF N CA C O TO FIRST USED FRAME.",
+        "RMSF ABOUT EACH ALIGNED BACKBONE ATOM MEAN; 60 ATOMS.",
+        "NON-BACKBONE ATOMS HAVE ZERO AS NOT-CALCULATED PLACEHOLDER.",
+        "HEAVY-ATOM MODEL; HYDROGENS OMITTED.",
+        "REPRESENTATIVE SOURCE FRAME 92, TIME 9.2 NS.",
+        "REPRESENTATIVE IS OBSERVED FRAME CLOSEST TO MEAN BACKBONE.",
+        "BACKBONE RMSF MIN 1.4116 MEAN 2.4036 MAX 5.4771 A."
+      ],
+      "conformations": [
+        {
+          "id": "mean_rep",
+          "label": "평균 대표 (9.2 ns)",
+          "pdb_url": "data/rmsf/rmsf_rigid/GAPAPAPAPAPAPAS_backbone_RMSF.pdb"
+        },
+        {
+          "id": "f059",
+          "label": "Frame 059 (5.9 ns · C00)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_059.pdb"
+        },
+        {
+          "id": "f020",
+          "label": "Frame 020 (2.0 ns · C01)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_020.pdb"
+        },
+        {
+          "id": "f044",
+          "label": "Frame 044 (4.4 ns · C02)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_044.pdb"
+        },
+        {
+          "id": "f075",
+          "label": "Frame 075 (7.5 ns · C04)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_075.pdb"
+        },
+        {
+          "id": "f038",
+          "label": "Frame 038 (3.8 ns · C05)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_038.pdb"
+        },
+        {
+          "id": "f006",
+          "label": "Frame 006 (0.6 ns · C06)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_006.pdb"
+        },
+        {
+          "id": "f089",
+          "label": "Frame 089 (8.9 ns · C07)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_089.pdb"
+        },
+        {
+          "id": "f011",
+          "label": "Frame 011 (1.1 ns · C08)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_011.pdb"
+        },
+        {
+          "id": "f100",
+          "label": "Frame 100 (10.0 ns · C10)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_100.pdb"
+        },
+        {
+          "id": "f098",
+          "label": "Frame 098 (9.8 ns · C11)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_098.pdb"
+        },
+        {
+          "id": "f052",
+          "label": "Frame 052 (5.2 ns · C14)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_052.pdb"
+        },
+        {
+          "id": "f015",
+          "label": "Frame 015 (1.5 ns · C15)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_015.pdb"
+        },
+        {
+          "id": "f065",
+          "label": "Frame 065 (6.5 ns · C16)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_065.pdb"
+        },
+        {
+          "id": "f085",
+          "label": "Frame 085 (8.5 ns · C17)",
+          "pdb_url": "data/rmsf/rmsf_rigid/frame_085.pdb"
+        }
+      ]
+    }
+  ]
+}

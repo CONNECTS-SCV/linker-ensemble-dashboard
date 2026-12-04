@@ -1,0 +1,103 @@
+REMARK 250 LINKER GAPAPAPAPAPAPAS
+REMARK 250 SOURCE PROJECT fee94e2a-752c-4716-a1d1-68588df61e25
+REMARK 250 B-FACTOR COLUMN STORES ATOM RMSF IN ANGSTROMS, NOT THERMAL B.
+REMARK 250 100 FRAMES: 0.1 TO 10.0 NS; INITIAL 0 NS EXCLUDED.
+REMARK 250 EQUAL-WEIGHT LEAST-SQUARES FIT OF N CA C O TO FIRST USED FRAME.
+REMARK 250 RMSF ABOUT EACH ALIGNED BACKBONE ATOM MEAN; 60 ATOMS.
+REMARK 250 NON-BACKBONE ATOMS HAVE ZERO AS NOT-CALCULATED PLACEHOLDER.
+REMARK 250 HEAVY-ATOM MODEL; HYDROGENS OMITTED.
+REMARK 250 REPRESENTATIVE SOURCE FRAME 92, TIME 9.2 NS.
+REMARK 250 REPRESENTATIVE IS OBSERVED FRAME CLOSEST TO MEAN BACKBONE.
+REMARK 250 BACKBONE RMSF MIN 1.4116 MEAN 2.4036 MAX 5.4771 A.
+REMARK   1 CREATED WITH MDTraj 1.11.1, 2026-11-06
+CRYST1   65.917   65.917   65.917  90.00  90.00  90.00 P 1           1 
+ATOM      1  N   GLY A   1      48.603  20.282  40.075  1.00  4.53           N  
+ATOM      5  CA  GLY A   1      48.000  19.970  38.767  1.00  3.92           C  
+ATOM      8  C   GLY A   1      47.263  21.166  38.202  1.00  3.06           C  
+ATOM      9  O   GLY A   1      47.267  22.229  38.867  1.00  3.08           O  
+ATOM     10  N   ALA A   2      46.656  21.038  37.028  1.00  2.85           N  
+ATOM     12  CA  ALA A   2      45.883  22.121  36.338  1.00  2.52           C  
+ATOM     14  CB  ALA A   2      44.910  21.408  35.411  1.00  0.00           C  
+ATOM     18  C   ALA A   2      45.169  23.142  37.119  1.00  1.91           C  
+ATOM     19  O   ALA A   2      44.616  22.888  38.190  1.00  2.10           O  
+ATOM     20  N   PRO A   3      44.952  24.367  36.523  1.00  2.04           N  
+ATOM     21  CD  PRO A   3      45.536  24.833  35.244  1.00  0.00           C  
+ATOM     24  CA  PRO A   3      44.002  25.334  37.051  1.00  2.04           C  
+ATOM     26  CB  PRO A   3      44.175  26.527  36.027  1.00  0.00           C  
+ATOM     29  CG  PRO A   3      44.616  25.884  34.738  1.00  0.00           C  
+ATOM     32  C   PRO A   3      42.562  24.814  37.138  1.00  1.61           C  
+ATOM     33  O   PRO A   3      42.041  24.242  36.187  1.00  2.00           O  
+ATOM     34  N   ALA A   4      41.888  24.888  38.361  1.00  1.84           N  
+ATOM     36  CA  ALA A   4      40.542  24.458  38.493  1.00  2.07           C  
+ATOM     38  CB  ALA A   4      40.176  24.812  39.860  1.00  0.00           C  
+ATOM     42  C   ALA A   4      39.481  25.261  37.658  1.00  1.57           C  
+ATOM     43  O   ALA A   4      39.683  26.456  37.574  1.00  1.56           O  
+ATOM     44  N   PRO A   5      38.434  24.629  37.001  1.00  2.05           N  
+ATOM     45  CD  PRO A   5      38.117  23.197  37.075  1.00  0.00           C  
+ATOM     48  CA  PRO A   5      37.685  25.258  35.925  1.00  2.11           C  
+ATOM     50  CB  PRO A   5      36.791  24.098  35.441  1.00  0.00           C  
+ATOM     53  CG  PRO A   5      36.734  23.086  36.567  1.00  0.00           C  
+ATOM     56  C   PRO A   5      36.917  26.477  36.320  1.00  1.65           C  
+ATOM     57  O   PRO A   5      36.493  26.615  37.486  1.00  1.93           O  
+ATOM     58  N   ALA A   6      36.656  27.449  35.313  1.00  1.99           N  
+ATOM     60  CA  ALA A   6      35.954  28.680  35.517  1.00  2.35           C  
+ATOM     62  CB  ALA A   6      36.071  29.670  34.350  1.00  0.00           C  
+ATOM     66  C   ALA A   6      34.489  28.571  35.891  1.00  1.91           C  
+ATOM     67  O   ALA A   6      33.751  27.736  35.334  1.00  1.75           O  
+ATOM     68  N   PRO A   7      33.945  29.415  36.855  1.00  2.36           N  
+ATOM     69  CD  PRO A   7      34.732  30.195  37.894  1.00  0.00           C  
+ATOM     72  CA  PRO A   7      32.574  29.891  36.828  1.00  2.28           C  
+ATOM     74  CB  PRO A   7      32.408  30.924  37.988  1.00  0.00           C  
+ATOM     77  CG  PRO A   7      33.651  30.688  38.841  1.00  0.00           C  
+ATOM     80  C   PRO A   7      32.168  30.415  35.528  1.00  1.94           C  
+ATOM     81  O   PRO A   7      32.989  31.108  34.868  1.00  2.56           O  
+ATOM     82  N   ALA A   8      30.961  30.093  35.054  1.00  1.72           N  
+ATOM     84  CA  ALA A   8      30.410  30.724  33.873  1.00  1.99           C  
+ATOM     86  CB  ALA A   8      28.946  30.197  33.721  1.00  0.00           C  
+ATOM     90  C   ALA A   8      30.489  32.319  33.739  1.00  2.07           C  
+ATOM     91  O   ALA A   8      30.172  33.037  34.672  1.00  2.10           O  
+ATOM     92  N   PRO A   9      30.816  32.863  32.553  1.00  2.77           N  
+ATOM     93  CD  PRO A   9      31.409  32.163  31.403  1.00  0.00           C  
+ATOM     96  CA  PRO A   9      30.516  34.266  32.122  1.00  3.11           C  
+ATOM     98  CB  PRO A   9      30.765  34.230  30.617  1.00  0.00           C  
+ATOM    101  CG  PRO A   9      31.861  33.231  30.397  1.00  0.00           C  
+ATOM    104  C   PRO A   9      29.137  34.928  32.569  1.00  2.50           C  
+ATOM    105  O   PRO A   9      28.080  34.321  32.341  1.00  2.37           O  
+ATOM    106  N   ALA A  10      29.133  36.167  33.089  1.00  2.72           N  
+ATOM    108  CA  ALA A  10      27.925  36.922  33.439  1.00  2.62           C  
+ATOM    110  CB  ALA A  10      28.236  38.204  34.231  1.00  0.00           C  
+ATOM    114  C   ALA A  10      27.085  37.217  32.196  1.00  2.08           C  
+ATOM    115  O   ALA A  10      27.761  37.491  31.202  1.00  2.21           O  
+ATOM    116  N   PRO A  11      25.731  37.188  32.045  1.00  2.13           N  
+ATOM    117  CD  PRO A  11      24.846  36.497  32.997  1.00  0.00           C  
+ATOM    120  CA  PRO A  11      24.986  37.653  30.864  1.00  2.01           C  
+ATOM    122  CB  PRO A  11      23.546  37.639  31.405  1.00  0.00           C  
+ATOM    125  CG  PRO A  11      23.460  36.470  32.287  1.00  0.00           C  
+ATOM    128  C   PRO A  11      25.320  39.036  30.201  1.00  1.75           C  
+ATOM    129  O   PRO A  11      25.675  39.995  30.952  1.00  2.21           O  
+ATOM    130  N   ALA A  12      25.178  39.167  28.959  1.00  1.78           N  
+ATOM    132  CA  ALA A  12      25.605  40.322  28.161  1.00  2.00           C  
+ATOM    134  CB  ALA A  12      25.519  40.063  26.640  1.00  0.00           C  
+ATOM    138  C   ALA A  12      24.920  41.709  28.529  1.00  1.48           C  
+ATOM    139  O   ALA A  12      23.691  41.629  28.698  1.00  1.41           O  
+ATOM    140  N   PRO A  13      25.568  42.865  28.757  1.00  2.01           N  
+ATOM    141  CD  PRO A  13      27.023  42.941  28.885  1.00  0.00           C  
+ATOM    144  CA  PRO A  13      24.935  44.180  28.817  1.00  2.15           C  
+ATOM    146  CB  PRO A  13      26.086  45.199  28.809  1.00  0.00           C  
+ATOM    149  CG  PRO A  13      27.328  44.415  29.149  1.00  0.00           C  
+ATOM    152  C   PRO A  13      23.841  44.497  27.789  1.00  1.78           C  
+ATOM    153  O   PRO A  13      24.103  44.224  26.671  1.00  2.10           O  
+ATOM    154  N   ALA A  14      22.682  45.076  28.274  1.00  2.14           N  
+ATOM    156  CA  ALA A  14      21.727  45.736  27.391  1.00  2.65           C  
+ATOM    158  CB  ALA A  14      20.780  46.603  28.223  1.00  0.00           C  
+ATOM    162  C   ALA A  14      22.282  46.619  26.299  1.00  3.04           C  
+ATOM    163  O   ALA A  14      23.212  47.340  26.556  1.00  3.47           O  
+ATOM    164  N   SER A  15      21.763  46.387  25.067  1.00  3.50           N  
+ATOM    166  CA  SER A  15      22.174  47.141  23.903  1.00  4.28           C  
+ATOM    168  CB  SER A  15      23.068  46.261  22.962  1.00  0.00           C  
+ATOM    171  OG  SER A  15      24.142  45.724  23.668  1.00  0.00           O  
+ATOM    173  C   SER A  15      21.121  47.785  23.113  1.00  5.00           C  
+ATOM    174  O   SER A  15      20.157  46.991  22.759  1.00  5.48           O  
+ATOM    175  OXT SER A  15      21.119  49.044  22.760  1.00  0.00           O  
+TER     176      SER A  15
+END

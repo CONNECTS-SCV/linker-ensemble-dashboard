@@ -1,0 +1,82 @@
+REMARK 250 LINKER GGGGSGGGGSGGGGS
+REMARK 250 SOURCE PROJECT 63b5e5f3-3781-4d07-8dd2-40ea36fd7004
+REMARK 250 B-FACTOR COLUMN STORES ATOM RMSF IN ANGSTROMS, NOT THERMAL B.
+REMARK 250 100 FRAMES: 0.1 TO 10.0 NS; INITIAL 0 NS EXCLUDED.
+REMARK 250 EQUAL-WEIGHT LEAST-SQUARES FIT OF N CA C O TO FIRST USED FRAME.
+REMARK 250 RMSF ABOUT EACH ALIGNED BACKBONE ATOM MEAN; 60 ATOMS.
+REMARK 250 NON-BACKBONE ATOMS HAVE ZERO AS NOT-CALCULATED PLACEHOLDER.
+REMARK 250 HEAVY-ATOM MODEL; HYDROGENS OMITTED.
+REMARK 250 REPRESENTATIVE SOURCE FRAME 71, TIME 7.1 NS.
+REMARK 250 REPRESENTATIVE IS OBSERVED FRAME CLOSEST TO MEAN BACKBONE.
+REMARK 250 BACKBONE RMSF MIN 2.7845 MEAN 4.4818 MAX 8.0565 A.
+REMARK   1 CREATED WITH MDTraj 1.11.1, 2026-11-06
+CRYST1   71.850   71.850   71.850  90.00  90.00  90.00 P 1           1 
+ATOM      1  N   GLY A   1      32.604  40.333  30.481  1.00  8.06           N  
+ATOM      5  CA  GLY A   1      31.864  38.958  30.364  1.00  7.61           C  
+ATOM      8  C   GLY A   1      31.668  38.369  31.705  1.00  6.60           C  
+ATOM      9  O   GLY A   1      32.491  38.604  32.644  1.00  6.24           O  
+ATOM     10  N   GLY A   2      30.701  37.513  31.914  1.00  6.44           N  
+ATOM     12  CA  GLY A   2      30.174  37.155  33.146  1.00  5.82           C  
+ATOM     15  C   GLY A   2      29.616  38.205  33.996  1.00  5.10           C  
+ATOM     16  O   GLY A   2      29.198  39.273  33.496  1.00  5.11           O  
+ATOM     17  N   GLY A   3      29.576  38.003  35.312  1.00  4.93           N  
+ATOM     19  CA  GLY A   3      29.260  39.009  36.305  1.00  4.75           C  
+ATOM     22  C   GLY A   3      30.325  39.925  36.521  1.00  4.23           C  
+ATOM     23  O   GLY A   3      31.323  40.008  35.846  1.00  3.96           O  
+ATOM     24  N   GLY A   4      30.262  40.751  37.635  1.00  4.59           N  
+ATOM     26  CA  GLY A   4      31.291  41.702  37.983  1.00  4.66           C  
+ATOM     29  C   GLY A   4      32.446  41.095  38.780  1.00  4.07           C  
+ATOM     30  O   GLY A   4      33.067  40.123  38.384  1.00  3.87           O  
+ATOM     31  N   SER A   5      32.691  41.621  39.907  1.00  4.28           N  
+ATOM     33  CA  SER A   5      33.864  41.243  40.780  1.00  4.18           C  
+ATOM     35  CB  SER A   5      34.464  42.502  41.413  1.00  0.00           C  
+ATOM     38  OG  SER A   5      33.614  42.995  42.505  1.00  0.00           O  
+ATOM     40  C   SER A   5      33.569  40.204  41.885  1.00  3.52           C  
+ATOM     41  O   SER A   5      34.380  39.598  42.553  1.00  3.70           O  
+ATOM     42  N   GLY A   6      32.233  39.905  42.013  1.00  3.30           N  
+ATOM     44  CA  GLY A   6      31.768  38.841  42.919  1.00  3.21           C  
+ATOM     47  C   GLY A   6      32.210  37.415  42.600  1.00  2.78           C  
+ATOM     48  O   GLY A   6      32.746  37.099  41.559  1.00  2.82           O  
+ATOM     49  N   GLY A   7      31.949  36.406  43.533  1.00  3.06           N  
+ATOM     51  CA  GLY A   7      32.326  35.048  43.250  1.00  3.27           C  
+ATOM     54  C   GLY A   7      33.755  34.749  43.268  1.00  3.12           C  
+ATOM     55  O   GLY A   7      34.677  35.553  43.356  1.00  3.08           O  
+ATOM     56  N   GLY A   8      33.937  33.430  43.224  1.00  3.64           N  
+ATOM     58  CA  GLY A   8      35.113  32.664  42.971  1.00  4.07           C  
+ATOM     61  C   GLY A   8      35.537  32.686  41.511  1.00  3.88           C  
+ATOM     62  O   GLY A   8      35.078  33.549  40.778  1.00  3.50           O  
+ATOM     63  N   GLY A   9      36.264  31.667  41.038  1.00  4.52           N  
+ATOM     65  CA  GLY A   9      36.755  31.465  39.717  1.00  4.73           C  
+ATOM     68  C   GLY A   9      37.679  32.541  39.186  1.00  4.39           C  
+ATOM     69  O   GLY A   9      38.034  33.534  39.855  1.00  4.38           O  
+ATOM     70  N   SER A  10      38.083  32.370  37.888  1.00  4.50           N  
+ATOM     72  CA  SER A  10      39.073  33.304  37.298  1.00  4.49           C  
+ATOM     74  CB  SER A  10      40.507  32.883  37.710  1.00  0.00           C  
+ATOM     77  OG  SER A  10      41.499  33.884  37.356  1.00  0.00           O  
+ATOM     79  C   SER A  10      39.012  33.245  35.778  1.00  3.96           C  
+ATOM     80  O   SER A  10      38.727  32.176  35.213  1.00  4.05           O  
+ATOM     81  N   GLY A  11      39.180  34.412  35.094  1.00  3.93           N  
+ATOM     83  CA  GLY A  11      39.175  34.538  33.657  1.00  3.92           C  
+ATOM     86  C   GLY A  11      37.814  34.180  32.898  1.00  3.55           C  
+ATOM     87  O   GLY A  11      37.184  33.127  33.098  1.00  3.46           O  
+ATOM     88  N   GLY A  12      37.320  35.023  31.935  1.00  3.90           N  
+ATOM     90  CA  GLY A  12      36.027  34.897  31.226  1.00  4.03           C  
+ATOM     93  C   GLY A  12      36.034  34.189  29.934  1.00  3.64           C  
+ATOM     94  O   GLY A  12      35.006  34.034  29.311  1.00  3.57           O  
+ATOM     95  N   GLY A  13      37.207  33.754  29.507  1.00  4.01           N  
+ATOM     97  CA  GLY A  13      37.343  33.034  28.289  1.00  4.30           C  
+ATOM    100  C   GLY A  13      38.428  33.543  27.437  1.00  4.02           C  
+ATOM    101  O   GLY A  13      38.554  34.735  27.422  1.00  3.82           O  
+ATOM    102  N   GLY A  14      39.230  32.718  26.693  1.00  4.60           N  
+ATOM    104  CA  GLY A  14      40.483  33.231  26.168  1.00  4.99           C  
+ATOM    107  C   GLY A  14      41.663  33.446  27.169  1.00  5.14           C  
+ATOM    108  O   GLY A  14      41.714  32.853  28.250  1.00  5.10           O  
+ATOM    109  N   SER A  15      42.598  34.300  26.782  1.00  5.78           N  
+ATOM    111  CA  SER A  15      43.666  34.754  27.648  1.00  6.43           C  
+ATOM    113  CB  SER A  15      44.615  35.567  26.774  1.00  0.00           C  
+ATOM    116  OG  SER A  15      45.385  34.787  25.888  1.00  0.00           O  
+ATOM    118  C   SER A  15      43.235  35.555  28.881  1.00  6.92           C  
+ATOM    119  O   SER A  15      42.411  36.498  28.689  1.00  7.31           O  
+ATOM    120  OXT SER A  15      43.791  35.326  29.987  1.00  0.00           O  
+TER     121      SER A  15
+END

@@ -1,0 +1,899 @@
+/**
+ * Main Application Controller for Mol* Linker-Domain Ensemble Dashboard
+ */
+(function () {
+  'use strict';
+
+  const state = {
+    manifest: null,
+    spatialCache: new Map(),
+    partCache: new Map(),
+    blobCache: new Map(),
+    dataset: null,
+    spatial: null,
+    filteredModels: [],
+    selectedModel: null,
+    filterA: 'all',
+    filterB: 'all',
+    cdrMode: 'all',
+    colorPreset: 'domain',
+    proj: 'xy',
+    showKde: true,
+    showContour: true,
+    sigma: 8,
+    isPlaying: false,
+    playTimer: null,
+    playIdx: 0,
+    isOverlay: false,
+    activeTab: 'explorer',
+    compareSelectedIds: null,
+    rmsfInitialized: false,
+    hoveredMetric: null,
+    pinnedMetric: null,
+    overlayRafId: null,
+    dashOffset: 0,
+    spatialHits: [],
+    densityPairMeta: null,
+    densityDihMeta: null,
+    rmsfHits: [],
+  };
+
+  let mainMolstar = null;
+  let rmsfMolstars = [null, null];
+
+  const $ = (id) => document.getElementById(id);
+
+  function resolvePdbUrl(dataset, model) {
+    const base = new URL(dataset.pdb_base_url, window.location.href);
+    return new URL(model.file, base).href;
+  }
+
+  async function fetchTextCached(url) {
+    if (!state.partCache.has(url)) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      state.partCache.set(url, await res.text());
+    }
+    return state.partCache.get(url);
+  }
+
+  /**
+   * Returns a loadable PDB URL (either direct file URL locally, or an on-the-fly
+   * assembled Blob URL from shared Fc + Arm A + Arm B parts on GitHub Pages).
+   */
+  async function getModelPdbUrl(dataset, model) {
+    if (!dataset.modular_parts) {
+      return resolvePdbUrl(dataset, model);
+    }
+    const cacheKey = `${dataset.id}:${model.id}`;
+    if (state.blobCache.has(cacheKey)) {
+      return state.blobCache.get(cacheKey);
+    }
+    const p = dataset.modular_parts;
+    const fA = String(model.clusterA).padStart(3, '0');
+    const fB = String(model.clusterB).padStart(3, '0');
+    const [armA, fcA, armB, fcB] = await Promise.all([
+      fetchTextCached(`${p.arm_a_dir}/frame_${fA}.pdb`),
+      fetchTextCached(p.fc_a),
+      fetchTextCached(`${p.arm_b_dir}/frame_${fB}.pdb`),
+      fetchTextCached(p.fc_b),
+    ]);
+    const pdbText = `${armA.trimEnd()}\n${fcA.trimEnd()}\nTER\n${armB.trimEnd()}\n${fcB.trimEnd()}\nTER\nEND\n`;
+    const blobUrl = URL.createObjectURL(new Blob([pdbText], { type: 'text/plain' }));
+    state.blobCache.set(cacheKey, blobUrl);
+    return blobUrl;
+  }
+
+  function showLoading(text) {
+    const el = $('molstar-loading');
+    $('molstar-loading-text').textContent = text;
+    el.classList.add('visible');
+  }
+
+  function hideLoading() {
+    $('molstar-loading').classList.remove('visible');
+  }
+
+  async function fetchJson(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return res.json();
+  }
+
+  async function getSpatialData(dataset) {
+    if (!state.spatialCache.has(dataset.id)) {
+      const data = await fetchJson(dataset.spatial_data_url);
+      state.spatialCache.set(dataset.id, data);
+    }
+    return state.spatialCache.get(dataset.id);
+  }
+
+  function meanStd(vals) {
+    const clean = vals.filter((v) => v !== null && !Number.isNaN(v));
+    if (!clean.length) return { mean: 0, std: 0, min: 0, max: 0 };
+    const mean = clean.reduce((a, b) => a + b, 0) / clean.length;
+    const std = Math.sqrt(clean.reduce((a, b) => a + (b - mean) ** 2, 0) / clean.length);
+    return { mean, std, min: Math.min(...clean), max: Math.max(...clean) };
+  }
+
+  // ---- Live 3D Dashed Measurement Overlay Loop ----
+
+  function getActiveMetric() {
+    return state.hoveredMetric || state.pinnedMetric;
+  }
+
+  function render3DOverlayFrame() {
+    const metric = getActiveMetric();
+    const overlayCanvas = $('molstar-overlay-canvas');
+    if (!metric || !mainMolstar || !state.selectedModel || !state.spatial || state.isOverlay || state.activeTab !== 'explorer') {
+      if (overlayCanvas) {
+        const ctx = overlayCanvas.getContext('2d');
+        ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      }
+      state.overlayRafId = null;
+      return;
+    }
+
+    state.dashOffset = (state.dashOffset + 0.45) % 24;
+    const worldPts = window.DashboardPlots.getWorldKeyPoints(
+      state.selectedModel,
+      state.spatial.meta,
+      state.cdrMode
+    );
+    const metrics = window.DashboardPlots.computeModelMetrics(
+      state.selectedModel,
+      state.spatial.meta.sg_local,
+      state.cdrMode
+    );
+
+    window.DashboardPlots.drawMolstarMetricOverlay(
+      overlayCanvas,
+      mainMolstar,
+      worldPts,
+      metric,
+      metrics,
+      state.dashOffset
+    );
+    state.overlayRafId = requestAnimationFrame(render3DOverlayFrame);
+  }
+
+  function syncOverlayLoop() {
+    if (getActiveMetric() && !state.overlayRafId) {
+      state.overlayRafId = requestAnimationFrame(render3DOverlayFrame);
+    } else if (!getActiveMetric() && state.overlayRafId) {
+      cancelAnimationFrame(state.overlayRafId);
+      state.overlayRafId = null;
+      const overlayCanvas = $('molstar-overlay-canvas');
+      if (overlayCanvas) {
+        overlayCanvas.getContext('2d').clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      }
+    }
+    renderExplorerPlots();
+  }
+
+  // ---- Dataset & Filtering ----
+
+  async function selectDataset(datasetId) {
+    stopPlayback();
+    state.isOverlay = false;
+    $('btn-overlay-reps').classList.remove('active-toggle');
+
+    const ds = state.manifest.datasets.find((d) => d.id === datasetId) || state.manifest.datasets[0];
+    state.dataset = ds;
+    state.filterA = 'all';
+    state.filterB = 'all';
+
+    $('dataset-select').value = ds.id;
+    $('ds-count-badge').textContent = `${ds.valid_count.toLocaleString()} 통과`;
+    $('seq-a').textContent = ds.linker_A;
+    $('seq-b').textContent = ds.linker_B;
+
+    showLoading('공간 데이터 불러오는 중...');
+    state.spatial = await getSpatialData(ds);
+    hideLoading();
+
+    populateFilters();
+    renderRepList();
+    applyFilters();
+
+    const rep0 = ds.representatives[0];
+    const m0 = state.spatial.models.find((m) => m.id === rep0?.model_id) || state.filteredModels[0];
+    if (m0) {
+      await selectModel(m0, false);
+    }
+  }
+
+  function populateFilters() {
+    const models = state.spatial.models;
+    const validA = new Set();
+    const validB = new Set();
+    for (const m of models) {
+      if (state.filterB === 'all' || String(m.clusterB) === state.filterB) validA.add(m.clusterA);
+      if (state.filterA === 'all' || String(m.clusterA) === state.filterA) validB.add(m.clusterB);
+    }
+
+    const fillSelect = (selId, current, validSet) => {
+      const sel = $(selId);
+      const sorted = Array.from(validSet).sort((a, b) => a - b);
+      sel.innerHTML = `<option value="all">전체 (${sorted.length})</option>` +
+        sorted.map((v) => `<option value="${v}">Frame ${String(v).padStart(3, '0')}</option>`).join('');
+      sel.value = validSet.has(Number(current)) ? current : 'all';
+    };
+
+    fillSelect('filter-a', state.filterA, validA);
+    fillSelect('filter-b', state.filterB, validB);
+  }
+
+  function applyFilters() {
+    state.filteredModels = state.spatial.models.filter((m) => {
+      if (state.filterA !== 'all' && String(m.clusterA) !== state.filterA) return false;
+      if (state.filterB !== 'all' && String(m.clusterB) !== state.filterB) return false;
+      return true;
+    });
+    const total = state.spatial.models.length;
+    const filtered = state.filteredModels.length;
+    $('ds-count-badge').textContent = filtered === total
+      ? `${total.toLocaleString()} 통과`
+      : `${filtered.toLocaleString()} / ${total.toLocaleString()}`;
+    if (state.selectedModel && !state.filteredModels.some((m) => m.id === state.selectedModel.id)) {
+      if (state.filteredModels.length > 0) {
+        selectModel(state.filteredModels[0], true);
+        return;
+      }
+    }
+    renderExplorerPlots();
+  }
+
+  function renderRepList() {
+    const list = $('rep-list');
+    const reps = state.dataset.representatives;
+    const total = state.dataset.valid_count;
+    list.innerHTML = reps.map((r, idx) => {
+      const pct = ((r.member_count / total) * 100).toFixed(1);
+      const active = state.selectedModel && state.selectedModel.id === r.model_id ? 'active' : '';
+      return `
+        <div class="rep-item ${active}" data-rep-idx="${idx}">
+          <div>
+            <div class="rep-main">Rep #${String(r.cluster).padStart(2, '0')} · A${String(r.frame_A).padStart(3, '0')} / B${String(r.frame_B).padStart(3, '0')}</div>
+            <div class="rep-sub">군집 크기 ${r.member_count}개 (${pct}%)</div>
+          </div>
+          <span class="rep-badge">C${r.cluster}</span>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.rep-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        stopPlayback();
+        const idx = Number(el.dataset.repIdx);
+        const rep = state.dataset.representatives[idx];
+        const m = state.spatial.models.find((x) => x.id === rep.model_id);
+        if (m) {
+          state.playIdx = idx;
+          selectModel(m, true);
+        }
+      });
+    });
+  }
+
+  // ---- Model Selection & Mol* Sync ----
+
+  async function selectModel(model, keepCamera = true) {
+    if (!model) return;
+    state.selectedModel = model;
+    state.isOverlay = false;
+    $('btn-overlay-reps').classList.remove('active-toggle');
+
+    const repIdx = state.dataset.representatives.findIndex((r) => r.model_id === model.id);
+    $('selected-model-title').textContent = model.id;
+    $('selected-model-tag').textContent = repIdx >= 0
+      ? `대표 구조 #${String(repIdx).padStart(2, '0')}`
+      : `A:${model.clusterA} · B:${model.clusterB}`;
+    $('rep-status').textContent = repIdx >= 0 ? `${repIdx + 1} / 20` : '개별 프레임';
+
+    const pdbUrl = await getModelPdbUrl(state.dataset, model);
+    $('btn-download-pdb').href = pdbUrl;
+    $('btn-download-pdb').setAttribute('download', `${model.id}.pdb`);
+
+    const m = window.DashboardPlots.computeModelMetrics(model, state.spatial.meta.sg_local, state.cdrMode);
+    $('m-cdr-dist').textContent = `${m.pairDist.toFixed(1)} Å`;
+    $('m-arm-a').textContent = `${m.armA.toFixed(1)} Å`;
+    $('m-arm-b').textContent = `${m.armB.toFixed(1)} Å`;
+    $('m-dihedral').textContent = m.dihedral !== null ? `${m.dihedral.toFixed(1)}°` : 'N/A';
+
+    document.querySelectorAll('.rep-item').forEach((el) => {
+      const idx = Number(el.dataset.repIdx);
+      el.classList.toggle('active', idx === repIdx);
+    });
+
+    renderExplorerPlots();
+
+    if (mainMolstar) {
+      showLoading(`Mol* 로드 중: ${model.id}.pdb`);
+      try {
+        await mainMolstar.loadSinglePDB(pdbUrl, state.dataset.domains, state.colorPreset, keepCamera);
+      } catch (err) {
+        console.error('Mol* load error:', err);
+      } finally {
+        hideLoading();
+      }
+    }
+    syncOverlayLoop();
+  }
+
+  // ---- Playback & 20-Rep Overlay ----
+
+  function stopPlayback() {
+    state.isPlaying = false;
+    if (state.playTimer) {
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+    }
+    $('btn-play-reps').textContent = '▶ 재생';
+    $('btn-play-reps').classList.remove('active-toggle');
+  }
+
+  function togglePlayback() {
+    if (state.isPlaying) {
+      stopPlayback();
+      return;
+    }
+    state.isPlaying = true;
+    $('btn-play-reps').textContent = '⏸ 정지';
+    $('btn-play-reps').classList.add('active-toggle');
+
+    const step = async () => {
+      if (!state.isPlaying) return;
+      const reps = state.dataset.representatives;
+      state.playIdx = (state.playIdx + 1) % reps.length;
+      const m = state.spatial.models.find((x) => x.id === reps[state.playIdx].model_id);
+      if (m) await selectModel(m, true);
+    };
+    step();
+    state.playTimer = setInterval(step, 1600);
+  }
+
+  async function toggleOverlay() {
+    stopPlayback();
+    if (state.isOverlay) {
+      if (state.selectedModel) await selectModel(state.selectedModel, false);
+      return;
+    }
+    state.isOverlay = true;
+    $('btn-overlay-reps').classList.add('active-toggle');
+    $('selected-model-title').textContent = `${state.dataset.short_name} — 대표 20개 중첩`;
+    $('selected-model-tag').textContent = 'Ensemble Overlay';
+    syncOverlayLoop();
+
+    showLoading('대표 20개 구조 중첩 로드 중 (1/20)...');
+    try {
+      const resolvedReps = await Promise.all(
+        state.dataset.representatives.map(async (r) => {
+          if (!state.dataset.modular_parts) return r;
+          const url = await getModelPdbUrl(state.dataset, {
+            id: r.model_id,
+            clusterA: r.frame_A,
+            clusterB: r.frame_B,
+          });
+          return { ...r, pdb_url: url };
+        })
+      );
+      await mainMolstar.loadEnsembleOverlay(
+        resolvedReps,
+        state.dataset.domains,
+        (cur, tot) => showLoading(`대표 20개 구조 중첩 로드 중 (${cur}/${tot})...`)
+      );
+    } catch (err) {
+      console.error('Overlay error:', err);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // ---- Explorer Plots ----
+
+  function renderExplorerPlots() {
+    if (!state.spatial || state.activeTab !== 'explorer') return;
+    const models = state.filteredModels;
+    const sg = state.spatial.meta.sg_local;
+
+    state.spatialHits = window.DashboardPlots.drawSpatialPlot($('canvas-spatial'), models, sg, {
+      cdrMode: state.cdrMode,
+      proj: state.proj,
+      showKde: state.showKde,
+      showContour: state.showContour,
+      sigma: state.sigma,
+      selectedId: state.selectedModel?.id || null,
+      highlightMetric: getActiveMetric(),
+    });
+
+    const pairVals = [], armAVals = [], armBVals = [], dihVals = [];
+    const pairPairs = [], dihPairs = [];
+
+    for (const m of models) {
+      const met = window.DashboardPlots.computeModelMetrics(m, sg, state.cdrMode);
+      pairVals.push(met.pairDist);
+      armAVals.push(met.armA);
+      armBVals.push(met.armB);
+      dihVals.push(met.dihedral);
+      pairPairs.push({ val: met.pairDist, model: m });
+      if (met.dihedral !== null) dihPairs.push({ val: met.dihedral, model: m });
+    }
+
+    const selMet = state.selectedModel
+      ? window.DashboardPlots.computeModelMetrics(state.selectedModel, sg, state.cdrMode)
+      : null;
+
+    const pStat = meanStd(pairVals);
+    const aStat = meanStd(armAVals);
+    const bStat = meanStd(armBVals);
+    $('stat-cdr-dist').textContent = `평균 ${pStat.mean.toFixed(1)} ± ${pStat.std.toFixed(1)} Å`;
+    $('stat-arm-dist').textContent = `A ${aStat.mean.toFixed(1)} / B ${bStat.mean.toFixed(1)} Å`;
+    $('stat-dihedral').textContent = `[-180°, 180°)`;
+
+    state.densityPairMeta = window.DashboardPlots.drawSmoothDensity(
+      $('canvas-hist-pair'),
+      [{
+        values: pairVals,
+        stroke: '#2563eb',
+        fillTop: 'rgba(37, 99, 235, 0.28)',
+        fillBottom: 'rgba(37, 99, 235, 0.02)',
+      }],
+      { min: 0, max: 200, selectedVals: [selMet?.pairDist], unit: 'Å', modelsWithVals: pairPairs }
+    );
+
+    window.DashboardPlots.drawSmoothDensity(
+      $('canvas-hist-arms'),
+      [
+        {
+          values: armAVals,
+          stroke: '#0d9488',
+          fillTop: 'rgba(13, 148, 136, 0.24)',
+          fillBottom: 'rgba(13, 148, 136, 0.02)',
+        },
+        {
+          values: armBVals,
+          stroke: '#e11d48',
+          fillTop: 'rgba(225, 29, 72, 0.22)',
+          fillBottom: 'rgba(225, 29, 72, 0.02)',
+        },
+      ],
+      { min: 20, max: 130, selectedVals: [selMet?.armA, selMet?.armB], unit: 'Å' }
+    );
+
+    state.densityDihMeta = window.DashboardPlots.drawSmoothDensity(
+      $('canvas-hist-dih'),
+      [{
+        values: dihVals,
+        stroke: '#7c3aed',
+        fillTop: 'rgba(124, 58, 237, 0.26)',
+        fillBottom: 'rgba(124, 58, 237, 0.02)',
+      }],
+      { min: -180, max: 180, bandwidth: 16, selectedVals: [selMet?.dihedral], unit: '°', modelsWithVals: dihPairs }
+    );
+  }
+
+  // ---- Compare Tab (N-Linker Scalable) ----
+
+  const COMPARE_PALETTE = ['#2563eb', '#7c3aed', '#0d9488', '#ea580c', '#e11d48', '#ca8a04'];
+
+  async function renderCompareTab() {
+    const allDatasets = state.manifest.datasets;
+    if (!state.compareSelectedIds) {
+      state.compareSelectedIds = new Set(allDatasets.map((d) => d.id));
+    }
+
+    // Render dynamic N-linker toggle chips
+    const chipBar = $('compare-chip-bar');
+    chipBar.innerHTML = allDatasets.map((ds, idx) => {
+      const col = COMPARE_PALETTE[idx % COMPARE_PALETTE.length];
+      const active = state.compareSelectedIds.has(ds.id);
+      return `
+        <button class="linker-chip ${active ? 'active' : ''}" data-ds-id="${ds.id}"
+          style="${active ? `border-color:${col}; background:${col}10;` : ''}">
+          <span class="dot" style="background:${active ? col : '#cbd5e1'}"></span>
+          <span>${ds.short_name}</span>
+          <span class="rep-badge">${ds.valid_count.toLocaleString()}</span>
+        </button>
+      `;
+    }).join('');
+
+    chipBar.querySelectorAll('.linker-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.dsId;
+        if (state.compareSelectedIds.has(id)) {
+          if (state.compareSelectedIds.size > 1) state.compareSelectedIds.delete(id);
+        } else {
+          state.compareSelectedIds.add(id);
+        }
+        renderCompareTab();
+      });
+    });
+
+    const activeEntries = allDatasets
+      .map((ds, idx) => ({ ds, color: COMPARE_PALETTE[idx % COMPARE_PALETTE.length] }))
+      .filter((e) => state.compareSelectedIds.has(e.ds.id));
+
+    const spatialList = await Promise.all(activeEntries.map((e) => getSpatialData(e.ds)));
+
+    const pairSeries = [];
+    const armBSeries = [];
+    const dihSeries = [];
+
+    activeEntries.forEach((entry, i) => {
+      const sp = spatialList[i];
+      const pair = [], armB = [], dih = [];
+      for (const m of sp.models) {
+        const met = window.DashboardPlots.computeModelMetrics(m, sp.meta.sg_local, 'all');
+        pair.push(met.pairDist);
+        armB.push(met.armB);
+        dih.push(met.dihedral);
+      }
+      pairSeries.push({ values: pair, color: entry.color });
+      armBSeries.push({ values: armB, color: entry.color });
+      dihSeries.push({ values: dih, color: entry.color });
+    });
+
+    window.DashboardPlots.drawCompareOverlay($('cmp-pair-dist'), pairSeries, { min: 0, max: 200, unit: 'Å' });
+    window.DashboardPlots.drawCompareOverlay($('cmp-arm-b'), armBSeries, { min: 20, max: 130, unit: 'Å' });
+    window.DashboardPlots.drawCompareOverlay($('cmp-dihedral'), dihSeries, { min: -180, max: 180, unit: '°', bandwidth: 16 });
+
+    // Dynamic responsive grid of XY spatial cards (1 card per active linker, shared bounds)
+    const grid = $('compare-spatial-grid');
+    grid.innerHTML = activeEntries.map((entry) => `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" style="display:flex;align-items:center;gap:6px;">
+            <span class="dot" style="background:${entry.color}"></span>
+            ${entry.ds.short_name} — XY 분포
+          </span>
+          <span class="rep-badge">${entry.ds.valid_count.toLocaleString()}개</span>
+        </div>
+        <div class="plot-wrap compare-spatial-wrap">
+          <canvas id="cmp-spatial-${entry.ds.id}"></canvas>
+        </div>
+      </div>
+    `).join('');
+
+    const sharedBounds = { minX: -120, maxX: 120, minY: -120, maxY: 120 };
+    activeEntries.forEach((entry, i) => {
+      const sp = spatialList[i];
+      window.DashboardPlots.drawSpatialPlot($(`cmp-spatial-${entry.ds.id}`), sp.models, sp.meta.sg_local, {
+        cdrMode: 'all', proj: 'xy', showKde: true, showContour: true, sigma: 8, fixedBounds: sharedBounds,
+      });
+    });
+  }
+
+  // ---- RMSF Tab (3D B-factor Colormap + Compact Sequence Heatmap) ----
+
+  function rmsfToColor(val, minV = 1.0, maxV = 8.0) {
+    const stops = [
+      [0.0, [59, 105, 168]],   // #3b69a8 (Rigid steel blue)
+      [0.5, [248, 250, 252]],  // #f8fafc (Neutral white)
+      [1.0, [201, 74, 74]],    // #c94a4a (Flexible crimson red)
+    ];
+    const t = Math.max(0, Math.min(1, (val - minV) / (maxV - minV)));
+    let a = stops[0], b = stops[stops.length - 1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (t >= stops[i][0] && t <= stops[i + 1][0]) {
+        a = stops[i]; b = stops[i + 1]; break;
+      }
+    }
+    const f = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
+    const rgb = [0, 1, 2].map((k) => Math.round(a[1][k] + (b[1][k] - a[1][k]) * f));
+    const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+    return {
+      bg: `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`,
+      fg: lum > 0.62 ? '#0f172a' : '#ffffff',
+    };
+  }
+
+  function renderRmsfHeatmap(linkers) {
+    const container = $('rmsf-heatmap-container');
+    const n = Math.max(...linkers.map((l) => l.per_residue.length));
+    const headerRow = `
+      <div class="rmsf-hm-row">
+        <div class="rmsf-hm-pos" style="text-align:left;">링커</div>
+        ${Array.from({ length: n }, (_, i) => `<div class="rmsf-hm-pos">${i + 1}</div>`).join('')}
+        <div class="rmsf-hm-pos" style="text-align:right;">평균</div>
+      </div>
+    `;
+    const rows = linkers.map((l) => {
+      const cells = l.per_residue.map((r) => {
+        const c = rmsfToColor(r.bb_mean_rmsf);
+        return `
+          <div class="rmsf-hm-cell" style="background:${c.bg}; color:${c.fg};"
+               title="${l.name} · Residue ${r.resid} (${r.resname}): 백본 RMSF ${r.bb_mean_rmsf.toFixed(2)} Å">
+            <span class="rmsf-hm-aa">${r.aa}</span>
+            <span class="rmsf-hm-val">${r.bb_mean_rmsf.toFixed(1)}</span>
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="rmsf-hm-row">
+          <div class="rmsf-hm-label" title="${l.sequence}">${l.name}</div>
+          ${cells}
+          <div class="rmsf-hm-avg">${l.mean_rmsf.toFixed(2)} Å</div>
+        </div>
+      `;
+    }).join('');
+    container.innerHTML = headerRow + rows;
+  }
+
+  const rmsfSlots = [
+    { linkerIdx: 0, confIdx: 0, timer: null },
+    { linkerIdx: 1, confIdx: 0, timer: null },
+  ];
+
+  function stopRmsfPlay(slot) {
+    if (rmsfSlots[slot].timer) {
+      clearInterval(rmsfSlots[slot].timer);
+      rmsfSlots[slot].timer = null;
+    }
+    const btn = $(`rmsf-play-${slot}`);
+    if (btn) {
+      btn.textContent = '▶ 재생';
+      btn.classList.remove('active-toggle');
+    }
+  }
+
+  async function loadRmsfSlot(slot, keepCamera = false) {
+    const linkers = state.manifest.rmsf_linkers;
+    const s = rmsfSlots[slot];
+    const linker = linkers[s.linkerIdx] || linkers[0];
+    const confs = linker.conformations || [{ id: 'rep', label: '평균 대표', pdb_url: linker.pdb_url }];
+    s.confIdx = ((s.confIdx % confs.length) + confs.length) % confs.length;
+
+    $(`rmsf-stat-${slot}`).textContent = `평균 ${linker.mean_rmsf.toFixed(2)} Å`;
+    const confSel = $(`rmsf-conf-sel-${slot}`);
+    if (confSel.dataset.linkerId !== linker.id) {
+      confSel.dataset.linkerId = linker.id;
+      confSel.innerHTML = confs.map((c, idx) => `<option value="${idx}">${c.label}</option>`).join('');
+    }
+    confSel.value = String(s.confIdx);
+
+    if (rmsfMolstars[slot]) {
+      await rmsfMolstars[slot].loadRmsfPDB(confs[s.confIdx].pdb_url, [1.0, 8.0], keepCamera);
+    }
+  }
+
+  async function initRmsfTab() {
+    const linkers = state.manifest.rmsf_linkers;
+    renderRmsfHeatmap(linkers);
+
+    if (!state.rmsfInitialized) {
+      state.rmsfInitialized = true;
+      for (let slot = 0; slot < 2; slot++) {
+        rmsfSlots[slot].linkerIdx = Math.min(slot, linkers.length - 1);
+        const lSel = $(`rmsf-linker-sel-${slot}`);
+        lSel.innerHTML = linkers.map((l, idx) => `<option value="${idx}">${l.name}</option>`).join('');
+        lSel.value = String(rmsfSlots[slot].linkerIdx);
+
+        lSel.addEventListener('change', (e) => {
+          stopRmsfPlay(slot);
+          rmsfSlots[slot].linkerIdx = Number(e.target.value);
+          rmsfSlots[slot].confIdx = 0;
+          loadRmsfSlot(slot, false);
+        });
+        $(`rmsf-conf-sel-${slot}`).addEventListener('change', (e) => {
+          stopRmsfPlay(slot);
+          rmsfSlots[slot].confIdx = Number(e.target.value);
+          loadRmsfSlot(slot, true);
+        });
+        $(`rmsf-prev-${slot}`).addEventListener('click', () => {
+          stopRmsfPlay(slot);
+          rmsfSlots[slot].confIdx -= 1;
+          loadRmsfSlot(slot, true);
+        });
+        $(`rmsf-next-${slot}`).addEventListener('click', () => {
+          stopRmsfPlay(slot);
+          rmsfSlots[slot].confIdx += 1;
+          loadRmsfSlot(slot, true);
+        });
+        $(`rmsf-play-${slot}`).addEventListener('click', () => {
+          if (rmsfSlots[slot].timer) {
+            stopRmsfPlay(slot);
+            return;
+          }
+          const btn = $(`rmsf-play-${slot}`);
+          btn.textContent = '⏸ 정지';
+          btn.classList.add('active-toggle');
+          const step = () => {
+            rmsfSlots[slot].confIdx += 1;
+            loadRmsfSlot(slot, true);
+          };
+          step();
+          rmsfSlots[slot].timer = setInterval(step, 1200);
+        });
+
+        rmsfMolstars[slot] = new window.MolstarController(`molstar-rmsf-${slot}`);
+        await rmsfMolstars[slot].init();
+        await loadRmsfSlot(slot, false);
+      }
+    }
+  }
+
+  // ---- Canvas & Metric Box Interactions ----
+
+  function bindCanvasInteractions() {
+    const tooltip = $('plot-tooltip');
+
+    const spatialCanvas = $('canvas-spatial');
+    spatialCanvas.addEventListener('mousemove', (e) => {
+      const rect = spatialCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let best = null, bestD = 11;
+      for (const h of state.spatialHits) {
+        const d = Math.hypot(h.sx - mx, h.sy - my);
+        if (d < bestD) { bestD = d; best = h; }
+      }
+      if (best) {
+        tooltip.style.display = 'block';
+        tooltip.style.left = `${e.clientX + 12}px`;
+        tooltip.style.top = `${e.clientY - 28}px`;
+        tooltip.innerHTML = `<strong>${best.id}</strong><br/>Chain ${best.chain}: (${best.x.toFixed(1)}, ${best.y.toFixed(1)}) Å<br/><span style="color:#2563eb;font-weight:600;">클릭하여 Mol*에 로드</span>`;
+      } else {
+        tooltip.style.display = 'none';
+      }
+    });
+    spatialCanvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+    spatialCanvas.addEventListener('click', (e) => {
+      const rect = spatialCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let best = null, bestD = 14;
+      for (const h of state.spatialHits) {
+        const d = Math.hypot(h.sx - mx, h.sy - my);
+        if (d < bestD) { bestD = d; best = h; }
+      }
+      if (best) {
+        stopPlayback();
+        const m = state.filteredModels.find((x) => x.id === best.id);
+        if (m) selectModel(m, true);
+      }
+    });
+
+    // Click anywhere on smooth density curve -> jump to closest structure
+    const bindDensityClick = (canvasId, getMeta) => {
+      const cv = $(canvasId);
+      cv.addEventListener('click', (e) => {
+        const meta = getMeta();
+        if (!meta || !meta.modelsWithVals.length) return;
+        const rect = cv.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const ratio = Math.max(0, Math.min(1, (mx - meta.padL) / meta.pw));
+        const targetVal = meta.min + ratio * (meta.max - meta.min);
+        let best = null, bestDiff = Infinity;
+        for (const item of meta.modelsWithVals) {
+          const d = Math.abs(item.val - targetVal);
+          if (d < bestDiff) { bestDiff = d; best = item.model; }
+        }
+        if (best) {
+          stopPlayback();
+          selectModel(best, true);
+        }
+      });
+    };
+    bindDensityClick('canvas-hist-pair', () => state.densityPairMeta);
+    bindDensityClick('canvas-hist-dih', () => state.densityDihMeta);
+
+    // Interactive Metric Cards -> live 3D spot-to-spot dashed line on Mol*!
+    document.querySelectorAll('.interactive-metric').forEach((card) => {
+      const metric = card.dataset.metric;
+      card.addEventListener('mouseenter', () => {
+        state.hoveredMetric = metric;
+        syncOverlayLoop();
+      });
+      card.addEventListener('mouseleave', () => {
+        if (state.hoveredMetric === metric) state.hoveredMetric = null;
+        syncOverlayLoop();
+      });
+      card.addEventListener('click', () => {
+        state.pinnedMetric = state.pinnedMetric === metric ? null : metric;
+        document.querySelectorAll('.interactive-metric').forEach((c) => {
+          const isPinned = c.dataset.metric === state.pinnedMetric;
+          c.classList.toggle('pinned', isPinned);
+          const hint = c.querySelector('.metric-hint');
+          if (hint) hint.textContent = isPinned ? '고정됨' : '3D 보기';
+        });
+        syncOverlayLoop();
+      });
+    });
+  }
+
+  // ---- UI Events & Bootstrap ----
+
+  function bindUI() {
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.view-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
+        if (tab === 'explorer') { renderExplorerPlots(); syncOverlayLoop(); }
+        if (tab === 'compare') await renderCompareTab();
+        if (tab === 'rmsf') await initRmsfTab();
+      });
+    });
+
+    $('dataset-select').addEventListener('change', (e) => selectDataset(e.target.value));
+
+    $('filter-a').addEventListener('change', (e) => {
+      state.filterA = e.target.value;
+      populateFilters();
+      applyFilters();
+    });
+    $('filter-b').addEventListener('change', (e) => {
+      state.filterB = e.target.value;
+      populateFilters();
+      applyFilters();
+    });
+    $('btn-reset-filter').addEventListener('click', () => {
+      state.filterA = 'all';
+      state.filterB = 'all';
+      populateFilters();
+      applyFilters();
+    });
+
+    $('color-preset').addEventListener('change', (e) => {
+      state.colorPreset = e.target.value;
+      $('domain-legend').style.display = state.colorPreset === 'domain' ? 'flex' : 'none';
+      if (state.selectedModel && !state.isOverlay) {
+        selectModel(state.selectedModel, true);
+      }
+    });
+
+    document.querySelectorAll('[data-proj]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.proj = btn.dataset.proj;
+        document.querySelectorAll('[data-proj]').forEach((b) => b.classList.toggle('active-toggle', b === btn));
+        renderExplorerPlots();
+      });
+    });
+
+    $('btn-play-reps').addEventListener('click', togglePlayback);
+    $('btn-overlay-reps').addEventListener('click', toggleOverlay);
+
+    $('btn-prev-model').addEventListener('click', () => {
+      stopPlayback();
+      const idx = state.filteredModels.findIndex((m) => m.id === state.selectedModel?.id);
+      if (idx > 0) selectModel(state.filteredModels[idx - 1], true);
+    });
+    $('btn-next-model').addEventListener('click', () => {
+      stopPlayback();
+      const idx = state.filteredModels.findIndex((m) => m.id === state.selectedModel?.id);
+      if (idx >= 0 && idx < state.filteredModels.length - 1) selectModel(state.filteredModels[idx + 1], true);
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'explorer') renderExplorerPlots();
+      else if (state.activeTab === 'compare') renderCompareTab();
+    });
+  }
+
+  async function boot() {
+    bindUI();
+    bindCanvasInteractions();
+
+    showLoading('매니페스트 및 Mol* 초기화 중...');
+    state.manifest = await fetchJson('datasets_manifest.json');
+
+    const dsSelect = $('dataset-select');
+    dsSelect.innerHTML = state.manifest.datasets
+      .map((d) => `<option value="${d.id}">${d.name}</option>`)
+      .join('');
+
+    mainMolstar = new window.MolstarController('molstar-container');
+    await mainMolstar.init();
+
+    await selectDataset(state.manifest.datasets[0].id);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    boot().catch((err) => {
+      console.error(err);
+      showLoading(`초기화 오류: ${err.message}`);
+    });
+  });
+})();
