@@ -25,7 +25,9 @@
       <button class="nav-tab" data-tab="rmsf">백본 RMSF</button>
     </nav>
 
-    <div class="topbar-right"></div>
+    <div class="topbar-right">
+      <button type="button" class="btn btn-sm" id="btn-open-guide" style="border-radius:999px; padding:5px 12px;">? 가이드</button>
+    </div>
   </header>
 
   <!-- TAB 1: Explorer (Mol* + Spatial KDE + Smooth Density Plots) -->
@@ -293,6 +295,32 @@
   </section>
 
   <div class="plot-tooltip" id="plot-tooltip"></div>
+
+  <!-- Interactive Visual Guide Modal -->
+  <div class="guide-backdrop" id="guide-modal" aria-hidden="true">
+    <div class="guide-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-dialog-title">
+      <div class="guide-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <strong id="guide-dialog-title" style="font-size:14.5px; font-weight:700;">화면별 사용 가이드</strong>
+          <div class="nav-tabs" id="guide-tabs">
+            <button type="button" class="nav-tab active" data-guide-tab="explorer">1. 구조 탐색</button>
+            <button type="button" class="nav-tab" data-guide-tab="compare">2. 링커 비교</button>
+            <button type="button" class="nav-tab" data-guide-tab="rmsf">3. 백본 RMSF</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-guide">닫기</button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-canvas-pane">
+          <div class="guide-img-stage" id="guide-img-stage">
+            <img id="guide-img" src="" alt="페이지 가이드" />
+            <div class="guide-hotspots" id="guide-hotspots"></div>
+          </div>
+        </div>
+        <div class="guide-list-pane" id="guide-list"></div>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/molstar@4.11.0/build/viewer/molstar.js"></script>
   <script src="molstar_controller.js"></script>

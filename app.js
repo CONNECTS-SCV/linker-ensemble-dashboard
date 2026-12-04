@@ -1168,9 +1168,168 @@
     });
   }
 
+  // ---- Interactive Visual Guide Modal ----
+
+  const GUIDE_PAGES = {
+    explorer: {
+      img: 'guide/page1_explorer.jpg',
+      items: [
+        {
+          n: 1, title: '링커 데이터셋 선택',
+          desc: '유연/유연(GGGGS/GGGGS) 또는 혼합(GGGGS/GAP...S) 링커 앙상블을 선택하고 각 팔의 링커 서열과 충돌 통과 개수를 확인합니다.',
+          box: [0.4, 6.2, 13.0, 15.8],
+        },
+        {
+          n: 2, title: '도메인 교체 & PDB 업로드',
+          desc: 'Arm A/B에 1MEL(VHH), 1N8Z(Fab), 1QOK(scFv) 프리셋 또는 사용자 PDB를 업로드하고 연결 잔기(Chain:Res)를 지정한 뒤 [적용]을 누르면 즉시 강체 접합 및 충돌 선별이 실행됩니다.',
+          box: [0.4, 23.0, 13.0, 24.5],
+        },
+        {
+          n: 3, title: '프레임 필터',
+          desc: '특정 Frame A 또는 Frame B만 선택해 해당 팔이 포함된 충돌 통과 조합만 필터링합니다.',
+          box: [0.4, 48.5, 13.0, 11.2],
+        },
+        {
+          n: 4, title: '대표 구조 · 재생 · 중첩',
+          desc: '공간적으로 다양한 대표 구조 20개 목록입니다. [▶ 재생]으로 순차 탐색하거나 [중첩]으로 20개 구조를 고정 Fc 위에 한꺼번에 겹쳐 볼 수 있습니다.',
+          box: [0.4, 60.8, 13.0, 37.8],
+        },
+        {
+          n: 5, title: '뷰어 툴바 (컬러링 · PDB 저장)',
+          desc: '컬러링 모드(도메인별/체인별/이차구조) 전환, 이전/다음 프레임 이동 및 현재 조립된 3D 구조의 .pdb 파일 다운로드를 지원합니다.',
+          box: [14.0, 5.5, 65.8, 4.8],
+        },
+        {
+          n: 6, title: '하단 거리 지표 바 (3D 점선 표시)',
+          desc: 'A–B 거리, Arm A, Arm B에 마우스를 올리면 중앙 3D 구조 위에 실제 스팟 간 점선과 거리가 실시간 표시되며, 클릭하면 회전 중에도 고정됩니다.',
+          box: [14.0, 94.5, 65.8, 5.0],
+        },
+        {
+          n: 7, title: 'CDR 공간 분포 + 2D KDE',
+          desc: '고정 Fc 기준 평면 위 양팔 CDR 중심 분포와 밀도입니다. Z(XY)/Y(XZ)/X(YZ) 투영을 전환하고, 점을 클릭하면 해당 PDB가 중앙 3D 뷰어에 바로 열립니다.',
+          box: [80.5, 6.2, 19.0, 45.8],
+        },
+        {
+          n: 8, title: '거리 분포 밀도 곡선',
+          desc: '도메인 간 거리 및 힌지(SG)–도메인 도달 거리 분포입니다. 곡선 위 원하는 위치 클릭 시 가장 가까운 구조로 즉시 이동합니다.',
+          box: [80.5, 53.0, 19.0, 45.8],
+        },
+      ],
+    },
+    compare: {
+      img: 'guide/page2_compare.jpg',
+      items: [
+        {
+          n: 1, title: '비교 대상 링커 선택 칩',
+          desc: '비교할 링커 구성을 클릭해서 켜고 끌 수 있습니다. 추후 새 링커가 추가되면 칩이 자동으로 늘어납니다.',
+          box: [0.4, 6.5, 22.0, 5.2],
+        },
+        {
+          n: 2, title: '정규화 거리 밀도 비교',
+          desc: '선택된 링커들의 도메인 간 거리 및 Arm B 도달 거리 분포를 동일한 X축과 정규화 밀도로 겹쳐 비교합니다.',
+          box: [0.4, 12.5, 23.0, 86.0],
+        },
+        {
+          n: 3, title: '동일 범위 XY 공간 분포',
+          desc: '모든 링커 구성을 동일한 좌표 범위([-120, 120] Å)로 나란히 배치해 공간 탐색 범위 차이를 공정하게 비교합니다.',
+          box: [24.2, 12.5, 75.0, 86.0],
+        },
+      ],
+    },
+    rmsf: {
+      img: 'guide/page3_rmsf.png',
+      items: [
+        {
+          n: 1, title: '링커 & 컨포메이션 선택 · 재생',
+          desc: '좌/우 뷰어에서 비교할 링커를 각각 고르고, 평균 대표 외 다양한 MD 컨포메이션을 드롭다운·◀/▶·▶ 재생으로 탐색합니다.',
+          box: [0.4, 6.0, 99.2, 6.0],
+        },
+        {
+          n: 2, title: '3D RMSF 컬러맵 뷰어',
+          desc: '100프레임 백본 정렬 후 계산한 RMSF(Å)를 투톤 컬러로 매핑했습니다. 파랑(1–3 Å)은 리지드·안정, 빨강(5–8 Å)은 유연·큰 변동을 뜻합니다.',
+          box: [0.4, 12.2, 99.2, 70.5],
+        },
+        {
+          n: 3, title: '잔기별 백본 RMSF 히트맵',
+          desc: '각 잔기(1–15)의 아미노산과 RMSF(Å)를 3D 뷰어와 동일한 1–8 Å 컬러 스케일로 한눈에 비교합니다.',
+          box: [0.4, 83.5, 99.2, 15.8],
+        },
+      ],
+    },
+  };
+
+  function renderGuidePage(pageKey) {
+    const page = GUIDE_PAGES[pageKey] || GUIDE_PAGES.explorer;
+    document.querySelectorAll('[data-guide-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.guideTab === pageKey);
+    });
+    $('guide-img').src = page.img;
+
+    const hotspots = $('guide-hotspots');
+    const list = $('guide-list');
+
+    hotspots.innerHTML = page.items.map((it) => `
+      <div class="guide-box" data-gnum="${it.n}"
+           style="left:${it.box[0]}%; top:${it.box[1]}%; width:${it.box[2]}%; height:${it.box[3]}%;">
+        <span class="guide-num">${it.n}</span>
+      </div>
+    `).join('');
+
+    list.innerHTML = page.items.map((it) => `
+      <div class="guide-item" data-gnum="${it.n}">
+        <span class="guide-item-num">${it.n}</span>
+        <div>
+          <div class="guide-item-title">${it.title}</div>
+          <div class="guide-item-desc">${it.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
+    const setActive = (n) => {
+      hotspots.querySelectorAll('.guide-box').forEach((el) => el.classList.toggle('active', Number(el.dataset.gnum) === n));
+      list.querySelectorAll('.guide-item').forEach((el) => el.classList.toggle('active', Number(el.dataset.gnum) === n));
+    };
+
+    hotspots.querySelectorAll('.guide-box').forEach((el) => {
+      const n = Number(el.dataset.gnum);
+      el.addEventListener('mouseenter', () => setActive(n));
+      el.addEventListener('click', () => {
+        setActive(n);
+        const item = list.querySelector(`.guide-item[data-gnum="${n}"]`);
+        if (item) item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+    list.querySelectorAll('.guide-item').forEach((el) => {
+      const n = Number(el.dataset.gnum);
+      el.addEventListener('mouseenter', () => setActive(n));
+      el.addEventListener('click', () => setActive(n));
+    });
+  }
+
+  function bindGuideModal() {
+    const modal = $('guide-modal');
+    const open = () => {
+      renderGuidePage(state.activeTab);
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    };
+    const close = () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    $('btn-open-guide').addEventListener('click', open);
+    $('btn-close-guide').addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+    document.querySelectorAll('[data-guide-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => renderGuidePage(btn.dataset.guideTab));
+    });
+  }
+
   async function boot() {
     bindUI();
     bindCanvasInteractions();
+    bindGuideModal();
 
     showLoading('매니페스트 및 Mol* 초기화 중...');
     state.manifest = await fetchJson('datasets_manifest.json');
