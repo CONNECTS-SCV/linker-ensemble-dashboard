@@ -186,7 +186,7 @@
 
       <!-- Right Analysis Dock -->
       <aside class="panel-right">
-        <section class="card">
+        <section class="card card-spatial">
           <div class="card-header">
             <span class="card-title">CDR 공간 분포 + 2D KDE</span>
             <div class="btn-group">
@@ -195,37 +195,37 @@
               <button class="btn btn-sm" data-proj="yz">X(YZ)</button>
             </div>
           </div>
-          <div class="plot-wrap" style="height:295px;">
+          <div class="plot-wrap">
             <canvas id="canvas-spatial"></canvas>
           </div>
         </section>
 
-        <section class="card">
+        <section class="card card-density">
           <div class="card-header">
             <span class="card-title">CDR A–B 거리 분포 (Å)</span>
             <span class="rep-badge" id="stat-cdr-dist">-</span>
           </div>
-          <div class="plot-wrap" style="height:122px;">
+          <div class="plot-wrap">
             <canvas id="canvas-hist-pair"></canvas>
           </div>
         </section>
 
-        <section class="card">
+        <section class="card card-density">
           <div class="card-header">
             <span class="card-title">각 팔 도달 거리 SG–CDR (Å)</span>
             <span class="rep-badge" id="stat-arm-dist">-</span>
           </div>
-          <div class="plot-wrap" style="height:122px;">
+          <div class="plot-wrap">
             <canvas id="canvas-hist-arms"></canvas>
           </div>
         </section>
 
-        <section class="card">
+        <section class="card card-density">
           <div class="card-header">
             <span class="card-title">4점 이면각 CDR_A–SG_A–SG_B–CDR_B (°)</span>
             <span class="rep-badge" id="stat-dihedral">-</span>
           </div>
-          <div class="plot-wrap" style="height:122px;">
+          <div class="plot-wrap">
             <canvas id="canvas-hist-dih"></canvas>
           </div>
         </section>

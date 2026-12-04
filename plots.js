@@ -12,8 +12,8 @@
   function setupCanvas(canvas) {
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(180, Math.floor(rect.width));
-    const h = Math.max(100, Math.floor(rect.height));
+    const w = Math.max(160, Math.floor(rect.width));
+    const h = Math.max(64, Math.floor(rect.height));
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
       canvas.width = w * dpr;
       canvas.height = h * dpr;

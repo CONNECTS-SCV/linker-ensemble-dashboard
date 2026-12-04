@@ -176,6 +176,34 @@ html, body {
 
 .panel-right {
   border-left: 1px solid var(--border);
+  overflow: hidden;
+  padding: 8px 10px;
+  gap: 7px;
+}
+
+.panel-right .card {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-right .card-header {
+  margin-bottom: 5px;
+  flex-shrink: 0;
+}
+
+.panel-right .plot-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel-right .card-spatial {
+  flex: 2.25;
+}
+
+.panel-right .card-density {
+  flex: 1;
 }
 
 .panel-center {
