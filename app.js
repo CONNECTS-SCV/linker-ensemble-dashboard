@@ -129,7 +129,7 @@
       // Offer C-terminal residue first, plus last few residues for fine-tuning
       const tail = c.residues.slice(-4).reverse();
       for (const r of tail) {
-        opts.push({ val: `${c.chain}:${r}`, label: `${c.chain}:${r}${r === c.last ? ' (C말단)' : ''}` });
+        opts.push({ val: `${c.chain}:${r}`, label: `${c.chain}:${r}` });
       }
     }
     sel.innerHTML = opts.map((o) => `<option value="${o.val}">${o.label}</option>`).join('');
@@ -213,7 +213,9 @@
     const cfgB = state.swapConfig.B;
     const labelA = cfgA.id === 'scfv' ? '1QOK scFv' : cfgA.id === 'vhh' ? '1MEL VHH' : cfgA.id === 'fab' ? '1N8Z Fab' : cfgA.name;
     const labelB = cfgB.id === 'scfv' ? '1QOK scFv' : cfgB.id === 'vhh' ? '1MEL VHH' : cfgB.id === 'fab' ? '1N8Z Fab' : cfgB.name;
-    $('swap-status-badge').textContent = `${labelA} + ${labelB}`;
+    const shortA = cfgA.id === 'scfv' ? '1QOK' : cfgA.id === 'vhh' ? '1MEL' : cfgA.id === 'fab' ? '1N8Z' : cfgA.name.slice(0, 8);
+    const shortB = cfgB.id === 'scfv' ? '1QOK' : cfgB.id === 'vhh' ? '1MEL' : cfgB.id === 'fab' ? '1N8Z' : cfgB.name.slice(0, 8);
+    $('swap-status-badge').textContent = `${shortA} + ${shortB}`;
     $('legend-a-name').textContent = `${labelA} (A)`;
     $('legend-b-name').textContent = `${labelB} (B)`;
 
