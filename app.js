@@ -556,15 +556,10 @@
     const reps = getActiveReps();
     const total = state.swappedContext ? state.swappedContext.validCount : state.dataset.valid_count;
     list.innerHTML = reps.map((r, idx) => {
-      const pct = ((r.member_count / total) * 100).toFixed(1);
       const active = state.selectedModel && state.selectedModel.id === r.model_id ? 'active' : '';
       return `
-        <div class="rep-item ${active}" data-rep-idx="${idx}">
-          <div>
-            <div class="rep-main">Rep #${String(r.cluster).padStart(2, '0')} · A${String(r.frame_A).padStart(3, '0')} / B${String(r.frame_B).padStart(3, '0')}</div>
-            <div class="rep-sub">군집 크기 ${r.member_count}개 (${pct}%)</div>
-          </div>
-          <span class="rep-badge">C${r.cluster}</span>
+        <div class="rep-item ${active}" data-rep-idx="${idx}" style="padding:5px 8px;">
+          <span class="rep-main" style="font-family:'IBM Plex Mono',monospace; font-size:11px;">#${String(r.cluster).padStart(2, '0')} · A${String(r.frame_A).padStart(3, '0')} / B${String(r.frame_B).padStart(3, '0')}</span>
         </div>
       `;
     }).join('');
@@ -595,9 +590,8 @@
     const repIdx = reps.findIndex((r) => r.model_id === model.id);
     $('selected-model-title').textContent = model.id;
     $('selected-model-tag').textContent = repIdx >= 0
-      ? `대표 구조 #${String(repIdx).padStart(2, '0')}`
-      : `A:${model.clusterA} · B:${model.clusterB}`;
-    $('rep-status').textContent = repIdx >= 0 ? `${repIdx + 1} / ${reps.length}` : '개별 프레임';
+      ? `대표 #${String(repIdx).padStart(2, '0')}`
+      : `A${model.clusterA} / B${model.clusterB}`;
 
     const pdbUrl = await getModelPdbUrl(state.dataset, model);
     $('btn-download-pdb').href = pdbUrl;
@@ -607,7 +601,6 @@
     $('m-cdr-dist').textContent = `${m.pairDist.toFixed(1)} Å`;
     $('m-arm-a').textContent = `${m.armA.toFixed(1)} Å`;
     $('m-arm-b').textContent = `${m.armB.toFixed(1)} Å`;
-    $('m-dihedral').textContent = m.dihedral !== null ? `${m.dihedral.toFixed(1)}°` : 'N/A';
 
     document.querySelectorAll('.rep-item').forEach((el) => {
       const idx = Number(el.dataset.repIdx);
@@ -738,7 +731,6 @@
     const bStat = meanStd(armBVals);
     $('stat-cdr-dist').textContent = `평균 ${pStat.mean.toFixed(1)} ± ${pStat.std.toFixed(1)} Å`;
     $('stat-arm-dist').textContent = `A ${aStat.mean.toFixed(1)} / B ${bStat.mean.toFixed(1)} Å`;
-    $('stat-dihedral').textContent = `[-180°, 180°)`;
 
     state.densityPairMeta = window.DashboardPlots.drawSmoothDensity(
       $('canvas-hist-pair'),
@@ -768,17 +760,6 @@
         },
       ],
       { min: 20, max: 130, selectedVals: [selMet?.armA, selMet?.armB], unit: 'Å' }
-    );
-
-    state.densityDihMeta = window.DashboardPlots.drawSmoothDensity(
-      $('canvas-hist-dih'),
-      [{
-        values: dihVals,
-        stroke: '#7c3aed',
-        fillTop: 'rgba(124, 58, 237, 0.26)',
-        fillBottom: 'rgba(124, 58, 237, 0.02)',
-      }],
-      { min: -180, max: 180, bandwidth: 16, selectedVals: [selMet?.dihedral], unit: '°', modelsWithVals: dihPairs }
     );
   }
 
@@ -845,7 +826,6 @@
 
     window.DashboardPlots.drawCompareOverlay($('cmp-pair-dist'), pairSeries, { min: 0, max: 200, unit: 'Å' });
     window.DashboardPlots.drawCompareOverlay($('cmp-arm-b'), armBSeries, { min: 20, max: 130, unit: 'Å' });
-    window.DashboardPlots.drawCompareOverlay($('cmp-dihedral'), dihSeries, { min: -180, max: 180, unit: '°', bandwidth: 16 });
 
     // Dynamic responsive grid of XY spatial cards (1 card per active linker, shared bounds)
     const grid = $('compare-spatial-grid');
@@ -1085,7 +1065,6 @@
       });
     };
     bindDensityClick('canvas-hist-pair', () => state.densityPairMeta);
-    bindDensityClick('canvas-hist-dih', () => state.densityDihMeta);
 
     // Interactive Metric Cards -> live 3D spot-to-spot dashed line on Mol*!
     document.querySelectorAll('.interactive-metric').forEach((card) => {

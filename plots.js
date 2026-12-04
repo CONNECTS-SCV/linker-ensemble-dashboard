@@ -492,7 +492,7 @@
 
     // Axis labels
     ctx.fillStyle = '#64748b';
-    ctx.font = '600 10px Inter, sans-serif';
+    ctx.font = '600 10px "IBM Plex Sans KR", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(lx, pad.l + pw / 2, h - 6);
     ctx.save();
@@ -643,7 +643,7 @@
     ctx.stroke();
 
     ctx.fillStyle = '#64748b';
-    ctx.font = '500 10px Inter, sans-serif';
+    ctx.font = '500 10px "IBM Plex Sans KR", sans-serif';
     ctx.textAlign = 'center';
     const ticks = 4;
     for (let t = 0; t <= ticks; t++) {
