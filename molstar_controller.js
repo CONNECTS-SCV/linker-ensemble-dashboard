@@ -17,6 +17,21 @@
    * Build a MolScript AST expression for a chain + residue range or residue list.
    * Mol* accepts plain JS AST objects directly in tryCreateComponentFromExpression.
    */
+  function molscriptChainExpr(chainId) {
+    return {
+      head: { name: 'structure-query.generator.atom-groups' },
+      args: {
+        'chain-test': {
+          head: { name: 'core.rel.eq' },
+          args: [
+            { head: { name: 'structure-query.atom-property.macromolecular.auth_asym_id' } },
+            chainId,
+          ],
+        },
+      },
+    };
+  }
+
   function molscriptRangeExpr(chainId, startRes, endRes) {
     return {
       head: { name: 'structure-query.generator.atom-groups' },
@@ -189,7 +204,7 @@
       }
     }
 
-    async loadSinglePDB(url, domains, preset = 'domain', keepCamera = false) {
+    async loadSinglePDB(url, domains, preset = 'domain', keepCamera = false, dynamicMeta = null) {
       if (!this.plugin) return;
       const seq = ++this.loadingSeq;
       this.currentUrl = url;
@@ -213,7 +228,29 @@
       const model = await this.plugin.builders.structure.createModel(trajectory);
       const structure = await this.plugin.builders.structure.createStructure(model);
 
-      if (preset === 'domain' && domains) {
+      if (preset === 'domain' && dynamicMeta) {
+        const { metaA, metaB } = dynamicMeta;
+        // Fixed Fc scaffold
+        await this._addPart(structure, molscriptRangeExpr('A', metaA.fcStart, metaA.fcStart + 227), 'fc_A', 'Fc A', '#94a3b8');
+        await this._addPart(structure, molscriptRangeExpr('B', metaB.fcStart, metaB.fcStart + 227), 'fc_B', 'Fc B', '#64748b');
+        // Linkers
+        await this._addPart(structure, molscriptRangeExpr('A', metaA.linkerStart, metaA.linkerStart + 13), 'linker_A', 'Linker A', '#d97706', { type: 'cartoon', sizeFactor: 0.27 });
+        await this._addPart(structure, molscriptRangeExpr('B', metaB.linkerStart, metaB.linkerStart + 13), 'linker_B', 'Linker B', '#ea580c', { type: 'cartoon', sizeFactor: 0.27 });
+        // Arm A main + companion chains (e.g. scFv/Fab VL)
+        if (metaA.domLen > 0) {
+          await this._addPart(structure, molscriptRangeExpr('A', 1, metaA.domLen), 'dom_A', 'Arm A', '#0d9488');
+        }
+        for (const ch of (metaA.companionChainIds || [])) {
+          await this._addPart(structure, molscriptRangeExpr(ch, 1, 9999), `dom_A_${ch}`, `Arm A (${ch})`, '#0284c7');
+        }
+        // Arm B main + companion chains
+        if (metaB.domLen > 0) {
+          await this._addPart(structure, molscriptRangeExpr('B', 1, metaB.domLen), 'dom_B', 'Arm B', '#e11d48');
+        }
+        for (const ch of (metaB.companionChainIds || [])) {
+          await this._addPart(structure, molscriptRangeExpr(ch, 1, 9999), `dom_B_${ch}`, `Arm B (${ch})`, '#db2777');
+        }
+      } else if (preset === 'domain' && domains) {
         // Fixed Fc scaffold (both chains)
         await this._addPart(
           structure,
@@ -238,19 +275,26 @@
           'linker_B', 'Linker B', '#ea580c',
           { type: 'cartoon', sizeFactor: 0.27 }
         );
-        // VHH Domains (Mol* default cartoon sizeFactor = 0.20)
+        // VHH / Custom Primary Domains (res 1..124 on Chain A/B)
         await this._addPart(
           structure,
           molscriptRangeExpr('A', domains.domain_A.start, domains.domain_A.end),
-          'vhh_A', 'VHH A', '#0d9488'
+          'dom_A', 'Domain A', '#0d9488'
         );
         await this._addPart(
           structure,
           molscriptRangeExpr('B', domains.domain_B.start, domains.domain_B.end),
-          'vhh_B', 'VHH B', '#e11d48'
+          'dom_B', 'Domain B', '#e11d48'
         );
-        // Highlight CDR loops
-        if (domains.cdr_A && domains.cdr_A.residues) {
+        // Partner chains for multi-chain domains (e.g. scFv/Fab Light chains: C/D on Arm A, E/F on Arm B)
+        for (const ch of ['C', 'D', 'G']) {
+          await this._addPart(structure, molscriptChainExpr(ch), `partner_A_${ch}`, `Arm A Partner ${ch}`, '#14b8a6');
+        }
+        for (const ch of ['E', 'F', 'H']) {
+          await this._addPart(structure, molscriptChainExpr(ch), `partner_B_${ch}`, `Arm B Partner ${ch}`, '#fb7185');
+        }
+        // Highlight CDR loops only when using native VHH (skip when custom swapped)
+        if (!domains.is_swapped && domains.cdr_A && domains.cdr_A.residues) {
           await this._addPart(
             structure,
             molscriptResidueListExpr('A', domains.cdr_A.residues),
@@ -258,7 +302,7 @@
             { type: 'cartoon', sizeFactor: 0.25 }
           );
         }
-        if (domains.cdr_B && domains.cdr_B.residues) {
+        if (!domains.is_swapped && domains.cdr_B && domains.cdr_B.residues) {
           await this._addPart(
             structure,
             molscriptResidueListExpr('B', domains.cdr_B.residues),
@@ -325,17 +369,23 @@
           );
         }
 
-        const alpha = idx === 0 ? 0.85 : 0.26;
+        const alpha = idx === 0 ? 0.85 : 0.24;
         await this._addPart(
           structure,
           molscriptRangeExpr('A', domains.domain_A.start, domains.linker_A.end),
-          `armA_${idx}`, `Arm A #${idx}`, domains.domain_A.color, { alpha }
+          `armA_${idx}`, `Arm A #${idx}`, '#0d9488', { alpha }
         );
         await this._addPart(
           structure,
           molscriptRangeExpr('B', domains.domain_B.start, domains.linker_B.end),
-          `armB_${idx}`, `Arm B #${idx}`, domains.domain_B.color, { alpha }
+          `armB_${idx}`, `Arm B #${idx}`, '#e11d48', { alpha }
         );
+        for (const ch of ['C', 'D']) {
+          await this._addPart(structure, molscriptChainExpr(ch), `pA_${ch}_${idx}`, `Arm A Partner`, '#14b8a6', { alpha });
+        }
+        for (const ch of ['E', 'F']) {
+          await this._addPart(structure, molscriptChainExpr(ch), `pB_${ch}_${idx}`, `Arm B Partner`, '#fb7185', { alpha });
+        }
       }
 
       this.resetCamera();

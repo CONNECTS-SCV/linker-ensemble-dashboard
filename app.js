@@ -9,6 +9,13 @@
     spatialCache: new Map(),
     partCache: new Map(),
     blobCache: new Map(),
+    presetCache: new Map(),
+    customDomains: { A: null, B: null },
+    swapConfig: {
+      A: { id: 'scfv', name: 'scFv', chain: 'H', resid: 119 },
+      B: { id: 'vhh', name: 'VHH', chain: 'A', resid: 125 },
+    },
+    swappedContext: null,
     dataset: null,
     spatial: null,
     filteredModels: [],
@@ -62,6 +69,17 @@
    * assembled Blob URL from shared Fc + Arm A + Arm B parts on GitHub Pages).
    */
   async function getModelPdbUrl(dataset, model) {
+    if (state.swappedContext) {
+      const ctx = state.swappedContext;
+      const cacheKey = `swap:${ctx.sig}:${model.id}`;
+      if (state.blobCache.has(cacheKey)) return state.blobCache.get(cacheKey);
+      const armA = ctx.armAMap.get(model.clusterA);
+      const armB = ctx.armBMap.get(model.clusterB);
+      const pdbText = window.DomainSwapper.buildCombinedPDB(armA, armB, ctx.fcAText, ctx.fcBText);
+      const blobUrl = URL.createObjectURL(new Blob([pdbText], { type: 'text/plain' }));
+      state.blobCache.set(cacheKey, blobUrl);
+      return blobUrl;
+    }
     if (!dataset.modular_parts) {
       return resolvePdbUrl(dataset, model);
     }
@@ -82,6 +100,304 @@
     const blobUrl = URL.createObjectURL(new Blob([pdbText], { type: 'text/plain' }));
     state.blobCache.set(cacheKey, blobUrl);
     return blobUrl;
+  }
+
+  // ---- Domain Swapper (VHH / scFv / Fab / User PDB) ----
+
+  async function getParsedDomain(side) {
+    const cfg = state.swapConfig[side];
+    if (cfg.id === 'custom' && state.customDomains[side]) {
+      return state.customDomains[side];
+    }
+    const preset = (state.manifest.domain_presets || []).find((p) => p.id === cfg.id);
+    if (!preset) throw new Error(`Preset ${cfg.id} not found`);
+    if (!state.presetCache.has(preset.id)) {
+      const txt = await fetchTextCached(preset.pdb_url);
+      state.presetCache.set(preset.id, window.DomainSwapper.parsePDB(txt));
+    }
+    return state.presetCache.get(preset.id);
+  }
+
+  function populateAnchorSelect(side, parsed, preferredChain, preferredResid) {
+    const sel = $(`swap-anchor-${side.toLowerCase()}`);
+    const lbl = $(`swap-anchor-${side.toLowerCase()}-label`);
+    const totalRes = parsed.chains.reduce((s, c) => s + c.count, 0);
+    lbl.textContent = `${parsed.chains.length}체인 · ${totalRes}aa`;
+
+    const opts = [];
+    for (const c of parsed.chains) {
+      // Offer C-terminal residue first, plus last few residues for fine-tuning
+      const tail = c.residues.slice(-4).reverse();
+      for (const r of tail) {
+        opts.push({ val: `${c.chain}:${r}`, label: `${c.chain}:${r}${r === c.last ? ' (C말단)' : ''}` });
+      }
+    }
+    sel.innerHTML = opts.map((o) => `<option value="${o.val}">${o.label}</option>`).join('');
+
+    const target = `${preferredChain}:${preferredResid}`;
+    if (opts.some((o) => o.val === target)) {
+      sel.value = target;
+    } else if (opts.length) {
+      sel.value = opts[0].val;
+    }
+    const [ch, rs] = sel.value.split(':');
+    state.swapConfig[side].chain = ch;
+    state.swapConfig[side].resid = Number(rs);
+  }
+
+  async function initSwapperControls() {
+    const presets = state.manifest.domain_presets || [];
+    for (const side of ['A', 'B']) {
+      const s = side.toLowerCase();
+      const sel = $(`swap-sel-${s}`);
+      sel.innerHTML = presets.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+      sel.value = state.swapConfig[side].id;
+
+      const parsed = await getParsedDomain(side);
+      const preset = presets.find((p) => p.id === state.swapConfig[side].id);
+      populateAnchorSelect(side, parsed, preset?.default_chain, preset?.default_resid);
+
+      sel.addEventListener('change', async (e) => {
+        const val = e.target.value;
+        state.swapConfig[side].id = val;
+        const p = presets.find((x) => x.id === val);
+        state.swapConfig[side].name = p ? p.id.toUpperCase() : (state.customDomains[side]?.fileName || 'Custom');
+        const dom = await getParsedDomain(side);
+        populateAnchorSelect(side, dom, p?.default_chain || dom.chains[0]?.chain, p?.default_resid || dom.chains[0]?.last);
+      });
+
+      $(`swap-anchor-${s}`).addEventListener('change', (e) => {
+        const [ch, rs] = e.target.value.split(':');
+        state.swapConfig[side].chain = ch;
+        state.swapConfig[side].resid = Number(rs);
+      });
+
+      $(`btn-upload-${s}`).addEventListener('click', () => $(`swap-file-${s}`).click());
+      $(`swap-file-${s}`).addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        const dom = window.DomainSwapper.parsePDB(text);
+        if (!dom.atoms.length) {
+          alert('유효한 ATOM 레코드가 없는 PDB 파일입니다.');
+          return;
+        }
+        dom.fileName = file.name.replace(/\.pdb$/i, '');
+        state.customDomains[side] = dom;
+        state.swapConfig[side].id = 'custom';
+        state.swapConfig[side].name = dom.fileName.slice(0, 14);
+
+        let customOpt = sel.querySelector('option[value="custom"]');
+        if (!customOpt) {
+          customOpt = document.createElement('option');
+          customOpt.value = 'custom';
+          sel.appendChild(customOpt);
+        }
+        customOpt.textContent = `업로드: ${file.name}`;
+        sel.value = 'custom';
+        populateAnchorSelect(side, dom, dom.chains[0].chain, dom.chains[0].last);
+        await applyDomainSwap();
+      });
+    }
+
+    $('btn-apply-swap').addEventListener('click', () => applyDomainSwap());
+  }
+
+  async function applyDomainSwap() {
+    if (!state.dataset) return;
+    stopPlayback();
+    state.isOverlay = false;
+    $('btn-overlay-reps').classList.remove('active-toggle');
+
+    const cfgA = state.swapConfig.A;
+    const cfgB = state.swapConfig.B;
+    const labelA = cfgA.id === 'scfv' ? 'scFv' : cfgA.id === 'vhh' ? 'VHH' : cfgA.id === 'fab' ? 'Fab' : cfgA.name;
+    const labelB = cfgB.id === 'scfv' ? 'scFv' : cfgB.id === 'vhh' ? 'VHH' : cfgB.id === 'fab' ? 'Fab' : cfgB.name;
+    $('swap-status-badge').textContent = `${labelA} + ${labelB}`;
+    $('legend-a-name').textContent = `${labelA} (A)`;
+    $('legend-b-name').textContent = `${labelB} (B)`;
+
+    // Fast path: native VHH + VHH with default anchors -> use original precomputed ensemble
+    if (cfgA.id === 'vhh' && cfgB.id === 'vhh' && cfgA.resid === 125 && cfgB.resid === 125) {
+      state.swappedContext = null;
+      state.spatial = await getSpatialData(state.dataset);
+      state.filterA = 'all';
+      state.filterB = 'all';
+      populateFilters();
+      renderRepList();
+      applyFilters();
+      const rep0 = state.dataset.representatives[0];
+      const m0 = state.spatial.models.find((m) => m.id === rep0?.model_id) || state.filteredModels[0];
+      if (m0) await selectModel(m0, false);
+      return;
+    }
+
+    const lp = state.dataset.linker_parts;
+    if (!lp) return;
+
+    showLoading(`${labelA}(A) + ${labelB}(B) 강체 접합 및 충돌 선별 중...`);
+    try {
+      const [domA, domB, baseSpatial, fcAText, fcBText] = await Promise.all([
+        getParsedDomain('A'),
+        getParsedDomain('B'),
+        getSpatialData(state.dataset),
+        fetchTextCached(lp.fc_a),
+        fetchTextCached(lp.fc_b),
+      ]);
+
+      const fcAtoms = [
+        ...window.DomainSwapper.parsePDB(fcAText).atoms,
+        ...window.DomainSwapper.parsePDB(fcBText).atoms,
+      ];
+      const fcGrid = new window.DomainSwapper.VoxelGrid(fcAtoms, 3.6);
+
+      // Load pure linker frames
+      const [linkersA, linkersB] = await Promise.all([
+        Promise.all(lp.frames_a.map(async (f) => ({
+          frame: f,
+          atoms: window.DomainSwapper.parsePDB(await fetchTextCached(`${lp.linker_a_dir}/frame_${String(f).padStart(3, '0')}.pdb`)).atoms,
+        }))),
+        Promise.all(lp.frames_b.map(async (f) => ({
+          frame: f,
+          atoms: window.DomainSwapper.parsePDB(await fetchTextCached(`${lp.linker_b_dir}/frame_${String(f).padStart(3, '0')}.pdb`)).atoms,
+        }))),
+      ]);
+
+      const armAMap = new Map();
+      const armBMap = new Map();
+      const validA = [];
+      const validB = [];
+
+      // Graft & screen each Arm A against Fc
+      for (const item of linkersA) {
+        const grafted = window.DomainSwapper.graftDomainOntoLinker(domA, cfgA.chain, cfgA.resid, item.atoms, 'A');
+        armAMap.set(item.frame, grafted);
+        // Check domain atoms (excluding linker) against Fc
+        const domOnly = [...grafted.primaryAtoms, ...grafted.partnerGroups.flatMap((g) => g.atoms)];
+        if (!fcGrid.hasClash(domOnly, 0.65, 2)) validA.push(item.frame);
+      }
+
+      // Graft & screen each Arm B against Fc
+      for (const item of linkersB) {
+        const grafted = window.DomainSwapper.graftDomainOntoLinker(domB, cfgB.chain, cfgB.resid, item.atoms, 'B');
+        armBMap.set(item.frame, grafted);
+        const domOnly = [...grafted.primaryAtoms, ...grafted.partnerGroups.flatMap((g) => g.atoms)];
+        if (!fcGrid.hasClash(domOnly, 0.65, 2)) validB.push(item.frame);
+      }
+
+      // Fallback if bulky domain clashes with Fc in all frames: keep top least-clashing frames
+      const useA = validA.length ? validA : lp.frames_a.slice(0, 8);
+      const useB = validB.length ? validB : lp.frames_b.slice(0, 8);
+
+      // Build voxel grids for valid A arms & screen A x B pairs
+      const aGrids = new Map();
+      for (const fa of useA) {
+        aGrids.set(fa, new window.DomainSwapper.VoxelGrid(armAMap.get(fa).allMobile, 3.6));
+      }
+
+      const origin = baseSpatial.meta.origin_world_A;
+      const basis = baseSpatial.meta.basis_world_columns;
+      const models = [];
+
+      for (const fa of useA) {
+        const gA = aGrids.get(fa);
+        const aData = armAMap.get(fa);
+        const locA = window.DomainSwapper.worldToLocal(aData.centerWorld, origin, basis);
+        for (const fb of useB) {
+          const bData = armBMap.get(fb);
+          if (gA.hasClash(bData.allMobile, 0.65, 2)) continue;
+          const locB = window.DomainSwapper.worldToLocal(bData.centerWorld, origin, basis);
+          const id = `A_frame_${String(fa).padStart(3, '0')}_B_frame_${String(fb).padStart(3, '0')}`;
+          models.push({
+            id,
+            clusterA: fa,
+            clusterB: fb,
+            file: '',
+            centers: { all: [locA, locB] },
+          });
+        }
+      }
+
+      // Fallback if all cross pairs clashed
+      if (!models.length) {
+        for (const fa of useA.slice(0, 4)) {
+          const locA = window.DomainSwapper.worldToLocal(armAMap.get(fa).centerWorld, origin, basis);
+          for (const fb of useB.slice(0, 4)) {
+            const locB = window.DomainSwapper.worldToLocal(armBMap.get(fb).centerWorld, origin, basis);
+            models.push({
+              id: `A_frame_${String(fa).padStart(3, '0')}_B_frame_${String(fb).padStart(3, '0')}`,
+              clusterA: fa,
+              clusterB: fb,
+              file: '',
+              centers: { all: [locA, locB] },
+            });
+          }
+        }
+      }
+
+      // Pick up to 20 spatially diverse representatives (farthest-point sampling on [locA, locB])
+      const reps = [];
+      const nRep = Math.min(20, models.length);
+      const chosenIdx = [0];
+      const minD = new Float64Array(models.length).fill(Infinity);
+      const feat = (m) => [...m.centers.all[0], ...m.centers.all[1]];
+      for (let k = 1; k < nRep; k++) {
+        const prevF = feat(models[chosenIdx[chosenIdx.length - 1]]);
+        let bestI = 0, bestDist = -1;
+        for (let i = 0; i < models.length; i++) {
+          const f = feat(models[i]);
+          let d2 = 0;
+          for (let j = 0; j < 6; j++) d2 += (f[j] - prevF[j]) ** 2;
+          if (d2 < minD[i]) minD[i] = d2;
+          if (minD[i] > bestDist) { bestDist = minD[i]; bestI = i; }
+        }
+        chosenIdx.push(bestI);
+      }
+      chosenIdx.forEach((mi, idx) => {
+        const m = models[mi];
+        reps.push({
+          cluster: idx,
+          member_count: Math.max(1, Math.round(models.length / nRep)),
+          frame_A: m.clusterA,
+          frame_B: m.clusterB,
+          model_id: m.id,
+          pdb_url: '',
+        });
+      });
+
+      const sampleA = armAMap.get(models[0].clusterA);
+      const sampleB = armBMap.get(models[0].clusterB);
+      const swappedDomains = {
+        ...state.dataset.domains,
+        is_swapped: true,
+        domain_A: { ...state.dataset.domains.domain_A, start: sampleA.primaryMinRes, end: sampleA.primaryMaxRes },
+        domain_B: { ...state.dataset.domains.domain_B, start: sampleB.primaryMinRes, end: sampleB.primaryMaxRes },
+      };
+
+      const sig = `${state.dataset.id}:${cfgA.id}:${cfgA.chain}:${cfgA.resid}:${cfgB.id}:${cfgB.chain}:${cfgB.resid}`;
+      state.swappedContext = {
+        sig,
+        armAMap,
+        armBMap,
+        fcAText,
+        fcBText,
+        representatives: reps,
+        domains: swappedDomains,
+        validCount: models.length,
+      };
+      state.spatial = { meta: baseSpatial.meta, models };
+      state.filterA = 'all';
+      state.filterB = 'all';
+      populateFilters();
+      renderRepList();
+      applyFilters();
+      await selectModel(models[chosenIdx[0]], false);
+    } catch (err) {
+      console.error('Domain swap error:', err);
+      alert(`도메인 접합 오류: ${err.message}`);
+    } finally {
+      hideLoading();
+    }
   }
 
   function showLoading(text) {
@@ -192,15 +508,7 @@
     state.spatial = await getSpatialData(ds);
     hideLoading();
 
-    populateFilters();
-    renderRepList();
-    applyFilters();
-
-    const rep0 = ds.representatives[0];
-    const m0 = state.spatial.models.find((m) => m.id === rep0?.model_id) || state.filteredModels[0];
-    if (m0) {
-      await selectModel(m0, false);
-    }
+    await applyDomainSwap();
   }
 
   function populateFilters() {
@@ -244,10 +552,18 @@
     renderExplorerPlots();
   }
 
+  function getActiveReps() {
+    return state.swappedContext ? state.swappedContext.representatives : state.dataset.representatives;
+  }
+
+  function getActiveDomains() {
+    return state.swappedContext ? state.swappedContext.domains : state.dataset.domains;
+  }
+
   function renderRepList() {
     const list = $('rep-list');
-    const reps = state.dataset.representatives;
-    const total = state.dataset.valid_count;
+    const reps = getActiveReps();
+    const total = state.swappedContext ? state.swappedContext.validCount : state.dataset.valid_count;
     list.innerHTML = reps.map((r, idx) => {
       const pct = ((r.member_count / total) * 100).toFixed(1);
       const active = state.selectedModel && state.selectedModel.id === r.model_id ? 'active' : '';
@@ -266,7 +582,7 @@
       el.addEventListener('click', () => {
         stopPlayback();
         const idx = Number(el.dataset.repIdx);
-        const rep = state.dataset.representatives[idx];
+        const rep = getActiveReps()[idx];
         const m = state.spatial.models.find((x) => x.id === rep.model_id);
         if (m) {
           state.playIdx = idx;
@@ -284,12 +600,13 @@
     state.isOverlay = false;
     $('btn-overlay-reps').classList.remove('active-toggle');
 
-    const repIdx = state.dataset.representatives.findIndex((r) => r.model_id === model.id);
+    const reps = getActiveReps();
+    const repIdx = reps.findIndex((r) => r.model_id === model.id);
     $('selected-model-title').textContent = model.id;
     $('selected-model-tag').textContent = repIdx >= 0
       ? `대표 구조 #${String(repIdx).padStart(2, '0')}`
       : `A:${model.clusterA} · B:${model.clusterB}`;
-    $('rep-status').textContent = repIdx >= 0 ? `${repIdx + 1} / 20` : '개별 프레임';
+    $('rep-status').textContent = repIdx >= 0 ? `${repIdx + 1} / ${reps.length}` : '개별 프레임';
 
     const pdbUrl = await getModelPdbUrl(state.dataset, model);
     $('btn-download-pdb').href = pdbUrl;
@@ -311,7 +628,7 @@
     if (mainMolstar) {
       showLoading(`Mol* 로드 중: ${model.id}.pdb`);
       try {
-        await mainMolstar.loadSinglePDB(pdbUrl, state.dataset.domains, state.colorPreset, keepCamera);
+        await mainMolstar.loadSinglePDB(pdbUrl, getActiveDomains(), state.colorPreset, keepCamera);
       } catch (err) {
         console.error('Mol* load error:', err);
       } finally {
@@ -344,7 +661,7 @@
 
     const step = async () => {
       if (!state.isPlaying) return;
-      const reps = state.dataset.representatives;
+      const reps = getActiveReps();
       state.playIdx = (state.playIdx + 1) % reps.length;
       const m = state.spatial.models.find((x) => x.id === reps[state.playIdx].model_id);
       if (m) await selectModel(m, true);
@@ -365,11 +682,12 @@
     $('selected-model-tag').textContent = 'Ensemble Overlay';
     syncOverlayLoop();
 
-    showLoading('대표 20개 구조 중첩 로드 중 (1/20)...');
+    showLoading('대표 구조 중첩 로드 중...');
     try {
+      const activeReps = getActiveReps();
       const resolvedReps = await Promise.all(
-        state.dataset.representatives.map(async (r) => {
-          if (!state.dataset.modular_parts) return r;
+        activeReps.map(async (r) => {
+          if (!state.swappedContext && !state.dataset.modular_parts) return r;
           const url = await getModelPdbUrl(state.dataset, {
             id: r.model_id,
             clusterA: r.frame_A,
@@ -380,8 +698,8 @@
       );
       await mainMolstar.loadEnsembleOverlay(
         resolvedReps,
-        state.dataset.domains,
-        (cur, tot) => showLoading(`대표 20개 구조 중첩 로드 중 (${cur}/${tot})...`)
+        getActiveDomains(),
+        (cur, tot) => showLoading(`대표 구조 중첩 로드 중 (${cur}/${tot})...`)
       );
     } catch (err) {
       console.error('Overlay error:', err);
@@ -887,6 +1205,7 @@
     mainMolstar = new window.MolstarController('molstar-container');
     await mainMolstar.init();
 
+    await initSwapperControls();
     await selectDataset(state.manifest.datasets[0].id);
   }
 

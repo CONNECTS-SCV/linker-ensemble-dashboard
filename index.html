@@ -48,6 +48,88 @@
 
         <section class="card">
           <div class="card-header">
+            <span class="card-title">도메인 갈아끼우기</span>
+            <span class="rep-badge" id="swap-status-badge">scFv / VHH</span>
+          </div>
+          <div class="row-2" style="margin-bottom:6px;">
+            <div>
+              <label class="field-label" for="dom-sel-a"><span class="dot" style="background:var(--arm-a)"></span> Arm A 도메인</label>
+              <select id="dom-sel-a">
+                <option value="scfv" selected>scFv (VH+VL 예시)</option>
+                <option value="vhh">VHH (기본 나노바디)</option>
+                <option value="fab">Fab (중쇄+경쇄)</option>
+                <option value="custom">PDB 직접 업로드…</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="dom-sel-b"><span class="dot" style="background:var(--arm-b)"></span> Arm B 도메인</label>
+              <select id="dom-sel-b">
+                <option value="vhh" selected>VHH (기본 나노바디)</option>
+                <option value="scfv">scFv (VH+VL 예시)</option>
+                <option value="fab">Fab (중쇄+경쇄)</option>
+                <option value="custom">PDB 직접 업로드…</option>
+              </select>
+            </div>
+          </div>
+          <input type="file" id="dom-file-a" accept=".pdb,.ent" style="display:none;" />
+          <input type="file" id="dom-file-b" accept=".pdb,.ent" style="display:none;" />
+          <div id="custom-anchor-box" style="display:none; background:var(--bg-subtle); border:1px solid var(--border); border-radius:6px; padding:7px 8px; margin-top:6px;">
+            <div style="font-size:10.5px; font-weight:700; color:var(--text); margin-bottom:5px;" id="custom-anchor-title">연결 지점 선택</div>
+            <div class="row-2" style="margin-bottom:6px;">
+              <div>
+                <label class="field-label" for="anchor-chain-sel">연결 체인</label>
+                <select id="anchor-chain-sel"></select>
+              </div>
+              <div>
+                <label class="field-label" for="anchor-res-sel">C-말단 잔기</label>
+                <select id="anchor-res-sel"></select>
+              </div>
+            </div>
+            <button class="btn btn-sm primary" id="btn-apply-custom-domain" style="width:100%;">연결 지점에 적용</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">도메인 갈아끼우기 (Arm A / B)</span>
+            <span class="rep-badge" id="swap-status-badge">scFv + VHH</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div>
+              <label class="field-label" style="display:flex; justify-content:space-between;">
+                <span><span class="dot" style="background:var(--arm-a)"></span> Arm A 도메인</span>
+                <span id="swap-anchor-a-label" style="color:var(--text-dim); font-weight:500;">-</span>
+              </label>
+              <div style="display:grid; grid-template-columns:1fr 78px; gap:5px;">
+                <select id="swap-sel-a"></select>
+                <select id="swap-anchor-a" title="연결 지점 (Chain:Residue)"></select>
+              </div>
+              <input type="file" id="swap-file-a" accept=".pdb,.ent" style="display:none;" />
+            </div>
+
+            <div>
+              <label class="field-label" style="display:flex; justify-content:space-between;">
+                <span><span class="dot" style="background:var(--arm-b)"></span> Arm B 도메인</span>
+                <span id="swap-anchor-b-label" style="color:var(--text-dim); font-weight:500;">-</span>
+              </label>
+              <div style="display:grid; grid-template-columns:1fr 78px; gap:5px;">
+                <select id="swap-sel-b"></select>
+                <select id="swap-anchor-b" title="연결 지점 (Chain:Residue)"></select>
+              </div>
+              <input type="file" id="swap-file-b" accept=".pdb,.ent" style="display:none;" />
+            </div>
+
+            <div class="btn-group" style="margin-top:2px;">
+              <button class="btn btn-sm primary" id="btn-apply-swap" style="flex:1;">구조 적용 & 선별</button>
+              <button class="btn btn-sm" id="btn-upload-a" title="Arm A에 내 PDB 올리기">A 업로드</button>
+              <button class="btn btn-sm" id="btn-upload-b" title="Arm B에 내 PDB 올리기">B 업로드</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
             <span class="card-title">필터 & 표시 설정</span>
             <button class="btn btn-sm" id="btn-reset-filter">초기화</button>
           </div>
@@ -105,13 +187,11 @@
           <div id="molstar-container"></div>
           <canvas id="molstar-overlay-canvas"></canvas>
           <div class="legend-overlay" id="domain-legend">
-            <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>Fc (고정)</span>
+            <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>Fc</span>
             <span class="legend-item"><span class="dot" style="background:#d97706"></span>Linker A</span>
             <span class="legend-item"><span class="dot" style="background:#ea580c"></span>Linker B</span>
-            <span class="legend-item"><span class="dot" style="background:#0d9488"></span>VHH A</span>
-            <span class="legend-item"><span class="dot" style="background:#e11d48"></span>VHH B</span>
-            <span class="legend-item"><span class="dot" style="background:#0284c7"></span>CDR A</span>
-            <span class="legend-item"><span class="dot" style="background:#ca8a04"></span>CDR B</span>
+            <span class="legend-item"><span class="dot" style="background:#0d9488"></span><span id="legend-a-name">Arm A</span></span>
+            <span class="legend-item"><span class="dot" style="background:#e11d48"></span><span id="legend-b-name">Arm B</span></span>
           </div>
         </div>
 
@@ -290,6 +370,7 @@
   <script src="https://cdn.jsdelivr.net/npm/molstar@4.11.0/build/viewer/molstar.js"></script>
   <script src="molstar_controller.js"></script>
   <script src="plots.js"></script>
+  <script src="domain_swapper.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
