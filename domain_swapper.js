@@ -168,7 +168,7 @@
    * Graft a parsed domain onto a linker's N-terminal residue (resid 125).
    * Returns transformed domain atoms + tip/CDR center in world coords.
    */
-  function graftDomainOntoLinker(domainParsed, anchorChain, anchorRes, linkerAtoms, targetChainId) {
+  function graftDomainOntoLinker(domainParsed, anchorChain, anchorRes, linkerAtoms, targetChainId, cdrByChain = null) {
     const srcTrip = findBackboneTriplet(domainParsed.atoms, anchorChain, anchorRes);
     if (!srcTrip) {
       throw new Error(`연결 잔기 ${anchorChain}:${anchorRes}에서 N/CA/C 원자를 찾을 수 없습니다.`);
@@ -221,32 +221,8 @@
     uniqLinkerRes.forEach((r, idx) => linkerResMap.set(r, nPrimary + idx + 1));
     const nLinker = uniqLinkerRes.length;
 
-    // Compute distal tip/CDR center: mean of top-25% farthest CA atoms from anchor
-    const anchorPos = dstTrip.CA;
-    const allCA = [];
-    for (const a of primaryAtoms) {
-      if (a.name === 'CA') allCA.push({ xyz: a.xyz, d: norm(sub(a.xyz, anchorPos)) });
-    }
-    for (const list of partnerChains.values()) {
-      for (const a of list) {
-        if (a.name === 'CA') allCA.push({ xyz: a.xyz, d: norm(sub(a.xyz, anchorPos)) });
-      }
-    }
-    allCA.sort((u, v) => v.d - u.d);
-    const tipCount = Math.max(8, Math.min(33, Math.ceil(allCA.length * 0.25)));
-    const tipSlice = allCA.slice(0, tipCount);
-    const centerWorld = [0, 0, 0];
-    for (const t of tipSlice) {
-      centerWorld[0] += t.xyz[0];
-      centerWorld[1] += t.xyz[1];
-      centerWorld[2] += t.xyz[2];
-    }
-    if (tipSlice.length) {
-      centerWorld[0] /= tipSlice.length;
-      centerWorld[1] /= tipSlice.length;
-      centerWorld[2] /= tipSlice.length;
-    }
-
+    // Map CDR residues (explicit IMGT CDRs if provided, otherwise distal tip residues)
+    const primaryCdrSet = cdrByChain && cdrByChain[anchorChain] ? new Set(cdrByChain[anchorChain]) : null;
     const mappedPrimary = primaryAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: resMap.get(a.resid) }));
     const mappedLinker = linkerAtoms.map((a) => ({ ...a, outChain: targetChainId, outResid: linkerResMap.get(a.resid) }));
     const allMobile = [...mappedPrimary, ...mappedLinker];
@@ -255,11 +231,67 @@
     const partnerOutIds = targetChainId === 'A' ? ['C', 'D', 'G'] : ['E', 'F', 'H'];
     let pIdx = 0;
     const partnerGroups = [];
-    for (const [, list] of partnerChains.entries()) {
+    const cdrPartners = [];
+    const cdrCAs = [];
+
+    if (primaryCdrSet) {
+      for (const a of mappedPrimary) {
+        if (a.name === 'CA' && primaryCdrSet.has(a.resid)) cdrCAs.push(a.xyz);
+      }
+    }
+
+    for (const [srcCh, list] of partnerChains.entries()) {
       const outCh = partnerOutIds[pIdx++] || 'Z';
       const mapped = list.map((a) => ({ ...a, outChain: outCh, outResid: a.resid }));
       partnerGroups.push({ chain: outCh, atoms: mapped });
       allMobile.push(...mapped);
+      if (cdrByChain && cdrByChain[srcCh] && cdrByChain[srcCh].length) {
+        const pCdrSet = new Set(cdrByChain[srcCh]);
+        cdrPartners.push({ chain: outCh, residues: cdrByChain[srcCh] });
+        for (const a of mapped) {
+          if (a.name === 'CA' && pCdrSet.has(a.resid)) cdrCAs.push(a.xyz);
+        }
+      }
+    }
+
+    // Compute CDR center (exact IMGT CDR CA mean if available, else distal top-25% tip)
+    let cdrPrimary = [];
+    const centerWorld = [0, 0, 0];
+    if (primaryCdrSet && cdrCAs.length > 0) {
+      cdrPrimary = Array.from(primaryCdrSet).map((r) => resMap.get(r)).filter((r) => r !== undefined);
+      for (const p of cdrCAs) {
+        centerWorld[0] += p[0];
+        centerWorld[1] += p[1];
+        centerWorld[2] += p[2];
+      }
+      centerWorld[0] /= cdrCAs.length;
+      centerWorld[1] /= cdrCAs.length;
+      centerWorld[2] /= cdrCAs.length;
+    } else {
+      const anchorPos = dstTrip.CA;
+      const allCA = [];
+      for (const a of mappedPrimary) {
+        if (a.name === 'CA') allCA.push({ xyz: a.xyz, outResid: a.outResid, d: norm(sub(a.xyz, anchorPos)) });
+      }
+      for (const pg of partnerGroups) {
+        for (const a of pg.atoms) {
+          if (a.name === 'CA') allCA.push({ xyz: a.xyz, outResid: null, d: norm(sub(a.xyz, anchorPos)) });
+        }
+      }
+      allCA.sort((u, v) => v.d - u.d);
+      const tipCount = Math.max(8, Math.min(33, Math.ceil(allCA.length * 0.25)));
+      const tipSlice = allCA.slice(0, tipCount);
+      cdrPrimary = tipSlice.map((t) => t.outResid).filter((r) => r !== null);
+      for (const t of tipSlice) {
+        centerWorld[0] += t.xyz[0];
+        centerWorld[1] += t.xyz[1];
+        centerWorld[2] += t.xyz[2];
+      }
+      if (tipSlice.length) {
+        centerWorld[0] /= tipSlice.length;
+        centerWorld[1] /= tipSlice.length;
+        centerWorld[2] /= tipSlice.length;
+      }
     }
 
     return {
@@ -268,6 +300,8 @@
       partnerGroups,
       allMobile,
       centerWorld,
+      cdrPrimary,
+      cdrPartners,
       domainStart: 1,
       domainEnd: nPrimary,
       linkerStart: nPrimary + 1,

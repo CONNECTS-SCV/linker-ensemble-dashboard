@@ -12,8 +12,8 @@
     presetCache: new Map(),
     customDomains: { A: null, B: null },
     swapConfig: {
-      A: { id: 'scfv', name: '1QOK scFv', chain: 'A', resid: 227 },
-      B: { id: 'vhh', name: '1MEL VHH', chain: 'A', resid: 132 },
+      A: { id: 'vhh', name: '1MEL VHH', chain: 'A', resid: 132 },
+      B: { id: 'fab', name: '1N8Z Fab', chain: 'H', resid: 220 },
     },
     swappedContext: null,
     dataset: null,
@@ -255,18 +255,22 @@
       const validA = [];
       const validB = [];
 
+      const presetA = (state.manifest.domain_presets || []).find((p) => p.id === cfgA.id);
+      const presetB = (state.manifest.domain_presets || []).find((p) => p.id === cfgB.id);
+      const cdrA = cfgA.id === 'custom' ? null : (presetA?.cdr_residues || null);
+      const cdrB = cfgB.id === 'custom' ? null : (presetB?.cdr_residues || null);
+
       // Graft & screen each Arm A against Fc
       for (const item of linkersA) {
-        const grafted = window.DomainSwapper.graftDomainOntoLinker(domA, cfgA.chain, cfgA.resid, item.atoms, 'A');
+        const grafted = window.DomainSwapper.graftDomainOntoLinker(domA, cfgA.chain, cfgA.resid, item.atoms, 'A', cdrA);
         armAMap.set(item.frame, grafted);
-        // Check domain atoms (excluding linker) against Fc
         const domOnly = [...grafted.primaryAtoms, ...grafted.partnerGroups.flatMap((g) => g.atoms)];
         if (!fcGrid.hasClash(domOnly, 0.65, 2)) validA.push(item.frame);
       }
 
       // Graft & screen each Arm B against Fc
       for (const item of linkersB) {
-        const grafted = window.DomainSwapper.graftDomainOntoLinker(domB, cfgB.chain, cfgB.resid, item.atoms, 'B');
+        const grafted = window.DomainSwapper.graftDomainOntoLinker(domB, cfgB.chain, cfgB.resid, item.atoms, 'B', cdrB);
         armBMap.set(item.frame, grafted);
         const domOnly = [...grafted.primaryAtoms, ...grafted.partnerGroups.flatMap((g) => g.atoms)];
         if (!fcGrid.hasClash(domOnly, 0.65, 2)) validB.push(item.frame);
@@ -360,9 +364,13 @@
         domain_A: { ...state.dataset.domains.domain_A, start: sampleA.domainStart, end: sampleA.domainEnd },
         linker_A: { ...state.dataset.domains.linker_A, start: sampleA.linkerStart, end: sampleA.linkerEnd },
         fc_A: { start: sampleA.fcStart, end: sampleA.fcEnd },
+        cdr_A: { residues: sampleA.cdrPrimary || [] },
+        cdr_A_partners: sampleA.cdrPartners || [],
         domain_B: { ...state.dataset.domains.domain_B, start: sampleB.domainStart, end: sampleB.domainEnd },
         linker_B: { ...state.dataset.domains.linker_B, start: sampleB.linkerStart, end: sampleB.linkerEnd },
         fc_B: { start: sampleB.fcStart, end: sampleB.fcEnd },
+        cdr_B: { residues: sampleB.cdrPrimary || [] },
+        cdr_B_partners: sampleB.cdrPartners || [],
       };
 
       const sig = `${state.dataset.id}:${cfgA.id}:${cfgA.chain}:${cfgA.resid}:${cfgB.id}:${cfgB.chain}:${cfgB.resid}`;
@@ -748,15 +756,15 @@
       [
         {
           values: armAVals,
-          stroke: '#0d9488',
-          fillTop: 'rgba(13, 148, 136, 0.24)',
-          fillBottom: 'rgba(13, 148, 136, 0.02)',
+          stroke: '#6838b8',
+          fillTop: 'rgba(104, 56, 184, 0.24)',
+          fillBottom: 'rgba(104, 56, 184, 0.02)',
         },
         {
           values: armBVals,
-          stroke: '#e11d48',
-          fillTop: 'rgba(225, 29, 72, 0.22)',
-          fillBottom: 'rgba(225, 29, 72, 0.02)',
+          stroke: '#e68a00',
+          fillTop: 'rgba(240, 156, 20, 0.24)',
+          fillBottom: 'rgba(240, 156, 20, 0.02)',
         },
       ],
       { min: 20, max: 130, selectedVals: [selMet?.armA, selMet?.armB], unit: 'Å' }

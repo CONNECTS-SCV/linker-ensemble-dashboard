@@ -194,25 +194,25 @@
 
     if (metricType === 'pair' && pCdrA && pCdrB) {
       drawDashedSegment(ctx, pCdrA, pCdrB, '#2563eb', dashOffset, 2.8);
-      drawSpot(ctx, pCdrA, '#0d9488', 'CDR A', [0, -18]);
-      drawSpot(ctx, pCdrB, '#e11d48', 'CDR B', [0, -18]);
+      drawSpot(ctx, pCdrA, '#6838b8', 'CDR A', [0, -18]);
+      drawSpot(ctx, pCdrB, '#e68a00', 'CDR B', [0, -18]);
       const mx = (pCdrA.x + pCdrB.x) / 2;
       const my = (pCdrA.y + pCdrB.y) / 2;
       drawPill(ctx, mx, my, `CDR A–B: ${metrics.pairDist.toFixed(1)} Å`, '#2563eb', '#ffffff');
     } else if (metricType === 'armA' && pSgA && pCdrA) {
-      drawDashedSegment(ctx, pSgA, pCdrA, '#0d9488', dashOffset, 2.8);
-      drawSpot(ctx, pSgA, '#d97706', 'SG_A (Cys145)', [0, 19]);
-      drawSpot(ctx, pCdrA, '#0d9488', 'CDR A', [0, -18]);
+      drawDashedSegment(ctx, pSgA, pCdrA, '#6838b8', dashOffset, 2.8);
+      drawSpot(ctx, pSgA, '#64748b', 'SG_A (Cys145)', [0, 19]);
+      drawSpot(ctx, pCdrA, '#6838b8', 'CDR A', [0, -18]);
       const mx = (pSgA.x + pCdrA.x) / 2;
       const my = (pSgA.y + pCdrA.y) / 2;
-      drawPill(ctx, mx, my, `Arm A: ${metrics.armA.toFixed(1)} Å`, '#0d9488', '#ffffff');
+      drawPill(ctx, mx, my, `Arm A: ${metrics.armA.toFixed(1)} Å`, '#6838b8', '#ffffff');
     } else if (metricType === 'armB' && pSgB && pCdrB) {
-      drawDashedSegment(ctx, pSgB, pCdrB, '#e11d48', dashOffset, 2.8);
-      drawSpot(ctx, pSgB, '#ea580c', 'SG_B (Cys145)', [0, 19]);
-      drawSpot(ctx, pCdrB, '#e11d48', 'CDR B', [0, -18]);
+      drawDashedSegment(ctx, pSgB, pCdrB, '#e68a00', dashOffset, 2.8);
+      drawSpot(ctx, pSgB, '#64748b', 'SG_B (Cys145)', [0, 19]);
+      drawSpot(ctx, pCdrB, '#e68a00', 'CDR B', [0, -18]);
       const mx = (pSgB.x + pCdrB.x) / 2;
       const my = (pSgB.y + pCdrB.y) / 2;
-      drawPill(ctx, mx, my, `Arm B: ${metrics.armB.toFixed(1)} Å`, '#e11d48', '#ffffff');
+      drawPill(ctx, mx, my, `Arm B: ${metrics.armB.toFixed(1)} Å`, '#e68a00', '#ffffff');
     } else if (metricType === 'dihedral' && pCdrA && pSgA && pSgB && pCdrB) {
       // Translucent plane hints for the two wings
       ctx.save();
@@ -394,11 +394,11 @@
           const vA = gA[idx] / maxCommon;
           const vB = gB[idx] / maxCommon;
           if (vA > 0.04) {
-            ctx.fillStyle = `rgba(13, 148, 136, ${(Math.min(vA, 1) * 0.28).toFixed(3)})`;
+            ctx.fillStyle = `rgba(104, 56, 184, ${(Math.min(vA, 1) * 0.28).toFixed(3)})`;
             ctx.fillRect(pad.l + c * cell, pad.t + r * cell, cell, cell);
           }
           if (vB > 0.04) {
-            ctx.fillStyle = `rgba(225, 29, 72, ${(Math.min(vB, 1) * 0.26).toFixed(3)})`;
+            ctx.fillStyle = `rgba(240, 156, 20, ${(Math.min(vB, 1) * 0.30).toFixed(3)})`;
             ctx.fillRect(pad.l + c * cell, pad.t + r * cell, cell, cell);
           }
         }
@@ -422,8 +422,8 @@
             }
           }
         };
-        drawContourGrid(gA, 'rgba(13, 148, 136, 0.55)');
-        drawContourGrid(gB, 'rgba(225, 29, 72, 0.55)');
+        drawContourGrid(gA, 'rgba(104, 56, 184, 0.55)');
+        drawContourGrid(gB, 'rgba(230, 138, 0, 0.55)');
       }
     }
 
@@ -446,10 +446,10 @@
       const sxB = toSx(pB.x), syB = toSy(pB.y);
       if (pA.id === selectedId) selectedPair = { sxA, syA, sxB, syB, model: pA.model };
 
-      ctx.fillStyle = 'rgba(13, 148, 136, 0.65)';
+      ctx.fillStyle = 'rgba(104, 56, 184, 0.72)';
       ctx.beginPath(); ctx.arc(sxA, syA, 2.2, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = 'rgba(225, 29, 72, 0.65)';
+      ctx.fillStyle = 'rgba(230, 138, 0, 0.78)';
       ctx.beginPath(); ctx.arc(sxB, syB, 2.2, 0, Math.PI * 2); ctx.fill();
 
       hitTargets.push({ sx: sxA, sy: syA, id: pA.id, chain: 'A', x: pA.x, y: pA.y });
@@ -465,21 +465,18 @@
       ctx.save();
       ctx.setLineDash([4, 3]);
       if (highlightMetric === 'armA') {
-        ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#6838b8'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(sgA.x, sgA.y); ctx.lineTo(sxA, syA); ctx.stroke();
       } else if (highlightMetric === 'armB') {
-        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#e68a00'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(sgB.x, sgB.y); ctx.lineTo(sxB, syB); ctx.stroke();
-      } else if (highlightMetric === 'dihedral') {
-        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(sxA, syA); ctx.lineTo(sgA.x, sgA.y); ctx.lineTo(sgB.x, sgB.y); ctx.lineTo(sxB, syB); ctx.stroke();
       } else {
         ctx.strokeStyle = '#2563eb'; ctx.lineWidth = highlightMetric === 'pair' ? 2.6 : 1.7;
         ctx.beginPath(); ctx.moveTo(sxA, syA); ctx.lineTo(sxB, syB); ctx.stroke();
       }
       ctx.restore();
 
-      for (const [sx, sy, col] of [[sxA, syA, '#0d9488'], [sxB, syB, '#e11d48']]) {
+      for (const [sx, sy, col] of [[sxA, syA, '#6838b8'], [sxB, syB, '#e68a00']]) {
         ctx.fillStyle = col;
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2.2;

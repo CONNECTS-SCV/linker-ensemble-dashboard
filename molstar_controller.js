@@ -277,40 +277,60 @@
           'linker_B', 'Linker B', '#ea580c',
           { type: 'cartoon', sizeFactor: 0.27 }
         );
-        // VHH / Custom Primary Domains (res 1..124 on Chain A/B)
+        // Arm A & Arm B Domain Backbones (Arm A: pastel lavender #cfc2f0, Arm B: pastel cream-yellow #fde68a)
         await this._addPart(
           structure,
           molscriptRangeExpr('A', domains.domain_A.start, domains.domain_A.end),
-          'dom_A', 'Domain A', '#0d9488'
+          'dom_A', 'Domain A', '#cfc2f0'
         );
         await this._addPart(
           structure,
           molscriptRangeExpr('B', domains.domain_B.start, domains.domain_B.end),
-          'dom_B', 'Domain B', '#e11d48'
+          'dom_B', 'Domain B', '#fde68a'
         );
-        // Partner chains for multi-chain domains (e.g. scFv/Fab Light chains: C/D on Arm A, E/F on Arm B)
+        // Partner chains for multi-chain domains (e.g. Fab Light chains: C/D on Arm A, E/F on Arm B)
         for (const ch of ['C', 'D', 'G']) {
-          await this._addPart(structure, molscriptChainExpr(ch), `partner_A_${ch}`, `Arm A Partner ${ch}`, '#14b8a6');
+          await this._addPart(structure, molscriptChainExpr(ch), `partner_A_${ch}`, `Arm A Partner ${ch}`, '#dcd2f5');
         }
         for (const ch of ['E', 'F', 'H']) {
-          await this._addPart(structure, molscriptChainExpr(ch), `partner_B_${ch}`, `Arm B Partner ${ch}`, '#fb7185');
+          await this._addPart(structure, molscriptChainExpr(ch), `partner_B_${ch}`, `Arm B Partner ${ch}`, '#fef0b3');
         }
-        // Highlight CDR loops only when using native VHH (skip when custom swapped)
-        if (!domains.is_swapped && domains.cdr_A && domains.cdr_A.residues) {
+        // Highlight CDR loops (Arm A: deep royal purple #6838b8, Arm B: rich amber #f09c14)
+        if (domains.cdr_A && domains.cdr_A.residues && domains.cdr_A.residues.length) {
           await this._addPart(
             structure,
             molscriptResidueListExpr('A', domains.cdr_A.residues),
-            'cdr_A', 'CDR A', '#0284c7',
-            { type: 'cartoon', sizeFactor: 0.25 }
+            'cdr_A', 'CDR A', '#6838b8',
+            { type: 'cartoon', sizeFactor: 0.27 }
           );
         }
-        if (!domains.is_swapped && domains.cdr_B && domains.cdr_B.residues) {
+        for (const pCdr of (domains.cdr_A_partners || [])) {
+          if (pCdr.residues && pCdr.residues.length) {
+            await this._addPart(
+              structure,
+              molscriptResidueListExpr(pCdr.chain, pCdr.residues),
+              `cdr_A_${pCdr.chain}`, `CDR A (${pCdr.chain})`, '#6838b8',
+              { type: 'cartoon', sizeFactor: 0.27 }
+            );
+          }
+        }
+        if (domains.cdr_B && domains.cdr_B.residues && domains.cdr_B.residues.length) {
           await this._addPart(
             structure,
             molscriptResidueListExpr('B', domains.cdr_B.residues),
-            'cdr_B', 'CDR B', '#ca8a04',
-            { type: 'cartoon', sizeFactor: 0.25 }
+            'cdr_B', 'CDR B', '#f09c14',
+            { type: 'cartoon', sizeFactor: 0.27 }
           );
+        }
+        for (const pCdr of (domains.cdr_B_partners || [])) {
+          if (pCdr.residues && pCdr.residues.length) {
+            await this._addPart(
+              structure,
+              molscriptResidueListExpr(pCdr.chain, pCdr.residues),
+              `cdr_B_${pCdr.chain}`, `CDR B (${pCdr.chain})`, '#f09c14',
+              { type: 'cartoon', sizeFactor: 0.27 }
+            );
+          }
         }
       } else {
         const polymer = await this.plugin.builders.structure.tryCreateComponentStatic(structure, 'polymer');
@@ -373,22 +393,22 @@
           );
         }
 
-        const alpha = idx === 0 ? 0.85 : 0.24;
+        const alpha = idx === 0 ? 0.88 : 0.24;
         await this._addPart(
           structure,
           molscriptRangeExpr('A', domains.domain_A.start, domains.linker_A.end),
-          `armA_${idx}`, `Arm A #${idx}`, '#0d9488', { alpha }
+          `armA_${idx}`, `Arm A #${idx}`, '#8b5cf6', { alpha }
         );
         await this._addPart(
           structure,
           molscriptRangeExpr('B', domains.domain_B.start, domains.linker_B.end),
-          `armB_${idx}`, `Arm B #${idx}`, '#e11d48', { alpha }
+          `armB_${idx}`, `Arm B #${idx}`, '#f59e0b', { alpha }
         );
         for (const ch of ['C', 'D']) {
-          await this._addPart(structure, molscriptChainExpr(ch), `pA_${ch}_${idx}`, `Arm A Partner`, '#14b8a6', { alpha });
+          await this._addPart(structure, molscriptChainExpr(ch), `pA_${ch}_${idx}`, `Arm A Partner`, '#a78bfa', { alpha });
         }
         for (const ch of ['E', 'F']) {
-          await this._addPart(structure, molscriptChainExpr(ch), `pB_${ch}_${idx}`, `Arm B Partner`, '#fb7185', { alpha });
+          await this._addPart(structure, molscriptChainExpr(ch), `pB_${ch}_${idx}`, `Arm B Partner`, '#fbbf24', { alpha });
         }
       }
 
