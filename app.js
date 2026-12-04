@@ -738,8 +738,10 @@
     const pStat = meanStd(pairVals);
     const aStat = meanStd(armAVals);
     const bStat = meanStd(armBVals);
+    const dStat = meanStd(dihVals);
     $('stat-cdr-dist').textContent = `평균 ${pStat.mean.toFixed(1)} ± ${pStat.std.toFixed(1)} Å`;
     $('stat-arm-dist').textContent = `A ${aStat.mean.toFixed(1)} / B ${bStat.mean.toFixed(1)} Å`;
+    $('stat-dihedral').textContent = `평균 ${dStat.mean.toFixed(1)} ± ${dStat.std.toFixed(1)}°`;
 
     state.densityPairMeta = window.DashboardPlots.drawSmoothDensity(
       $('canvas-hist-pair'),
@@ -779,7 +781,7 @@
         fillTop: 'rgba(79, 70, 229, 0.24)',
         fillBottom: 'rgba(79, 70, 229, 0.02)',
       }],
-      { min: -180, max: 180, bandwidth: 16, selectedVals: [selMet?.dihedral], unit: '°', modelsWithVals: dihPairs }
+      { min: 0, max: 180, bandwidth: 9, selectedVals: [selMet?.dihedral], unit: '°', modelsWithVals: dihPairs }
     );
   }
 
@@ -846,7 +848,7 @@
 
     window.DashboardPlots.drawCompareOverlay($('cmp-pair-dist'), pairSeries, { min: 0, max: 200, unit: 'Å' });
     window.DashboardPlots.drawCompareOverlay($('cmp-arm-b'), armBSeries, { min: 20, max: 130, unit: 'Å' });
-    window.DashboardPlots.drawCompareOverlay($('cmp-dihedral'), dihSeries, { min: -180, max: 180, unit: '°', bandwidth: 16 });
+    window.DashboardPlots.drawCompareOverlay($('cmp-dihedral'), dihSeries, { min: 0, max: 180, unit: '°', bandwidth: 9 });
 
     // Dynamic responsive grid of XY spatial cards (1 card per active linker, shared bounds)
     const grid = $('compare-spatial-grid');

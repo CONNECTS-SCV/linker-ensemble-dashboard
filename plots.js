@@ -34,20 +34,19 @@
     ];
   }
 
-  function computeDihedral(cdrA, sgA, sgB, cdrB) {
-    const axis = sub3(sgB, sgA);
-    const axisLen = norm3(axis);
-    if (axisLen < 1e-10) return null;
-    const u = [axis[0] / axisLen, axis[1] / axisLen, axis[2] / axisLen];
-    const va = sub3(cdrA, sgA);
-    const vb = sub3(cdrB, sgB);
-    const dotA = dot3(va, u);
-    const dotB = dot3(vb, u);
-    const v = [va[0] - dotA * u[0], va[1] - dotA * u[1], va[2] - dotA * u[2]];
-    const w = [vb[0] - dotB * u[0], vb[1] - dotB * u[1], vb[2] - dotB * u[2]];
-    if (norm3(v) < 1e-8 || norm3(w) < 1e-8) return null;
-    const deg = (Math.atan2(dot3(cross3(u, v), w), dot3(v, w)) * 180) / Math.PI;
-    return deg >= 180 ? deg - 360 : deg;
+  /**
+   * Honest 3D opening angle (0° to 180°) between Arm A and Arm B at the hinge S-S midpoint:
+   * angle(CDR_A - M, CDR_B - M), where M = (SG_A + SG_B) / 2.
+   */
+  function computeBinderAngle(cdrA, sgA, sgB, cdrB) {
+    const mid = [(sgA[0] + sgB[0]) / 2, (sgA[1] + sgB[1]) / 2, (sgA[2] + sgB[2]) / 2];
+    const va = sub3(cdrA, mid);
+    const vb = sub3(cdrB, mid);
+    const la = norm3(va);
+    const lb = norm3(vb);
+    if (la < 1e-8 || lb < 1e-8) return null;
+    const cosT = Math.max(-1, Math.min(1, dot3(va, vb) / (la * lb)));
+    return (Math.acos(cosT) * 180) / Math.PI;
   }
 
   function localToWorld(loc, origin, basis) {
@@ -72,7 +71,7 @@
       pairDist: norm3(sub3(b, a)),
       armA: norm3(sub3(a, sgA)),
       armB: norm3(sub3(b, sgB)),
-      dihedral: computeDihedral(a, sgA, sgB, b),
+      dihedral: computeBinderAngle(a, sgA, sgB, b),
     };
   }
 
@@ -214,40 +213,51 @@
       const my = (pSgB.y + pCdrB.y) / 2;
       drawPill(ctx, mx, my, `Arm B: ${metrics.armB.toFixed(1)} Å`, '#e68a00', '#ffffff');
     } else if (metricType === 'dihedral' && pCdrA && pSgA && pSgB && pCdrB) {
-      // Translucent plane hints for the two wings
+      const midWorld = [
+        (worldPts.sgA[0] + worldPts.sgB[0]) / 2,
+        (worldPts.sgA[1] + worldPts.sgB[1]) / 2,
+        (worldPts.sgA[2] + worldPts.sgB[2]) / 2,
+      ];
+      const pMid = controller.projectWorldToScreen(midWorld, w, h) || {
+        x: (pSgA.x + pSgB.x) / 2,
+        y: (pSgA.y + pSgB.y) / 2,
+      };
+
+      // Draw clean V-angle sector between Arm A and Arm B at Hinge midpoint
+      const angA = Math.atan2(pCdrA.y - pMid.y, pCdrA.x - pMid.x);
+      const angB = Math.atan2(pCdrB.y - pMid.y, pCdrB.x - pMid.x);
+      let diff = angB - angA;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+      while (diff < -Math.PI) diff += 2 * Math.PI;
+      const arcR = 38;
+
       ctx.save();
-      ctx.fillStyle = 'rgba(124, 58, 237, 0.12)';
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
       ctx.beginPath();
-      ctx.moveTo(pCdrA.x, pCdrA.y);
-      ctx.lineTo(pSgA.x, pSgA.y);
-      ctx.lineTo(pSgB.x, pSgB.y);
-      ctx.lineTo(pCdrB.x, pCdrB.y);
+      ctx.moveTo(pMid.x, pMid.y);
+      ctx.arc(pMid.x, pMid.y, arcR, angA, angA + diff, diff < 0);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
 
-      // Dashed arms + solid S-S rotation axis
-      drawDashedSegment(ctx, pCdrA, pSgA, '#6838b8', dashOffset, 2.4);
-      drawDashedSegment(ctx, pSgB, pCdrB, '#e68a00', dashOffset, 2.4);
-
-      ctx.save();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 6.5;
-      ctx.beginPath(); ctx.moveTo(pSgA.x, pSgA.y); ctx.lineTo(pSgB.x, pSgB.y); ctx.stroke();
       ctx.strokeStyle = '#4f46e5';
-      ctx.lineWidth = 3.8;
-      ctx.beginPath(); ctx.moveTo(pSgA.x, pSgA.y); ctx.lineTo(pSgB.x, pSgB.y); ctx.stroke();
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pMid.x, pMid.y, arcR, angA, angA + diff, diff < 0);
+      ctx.stroke();
       ctx.restore();
+
+      drawDashedSegment(ctx, pMid, pCdrA, '#6838b8', dashOffset, 2.6);
+      drawDashedSegment(ctx, pMid, pCdrB, '#e68a00', dashOffset, 2.6);
 
       drawSpot(ctx, pCdrA, '#6838b8', 'CDR A', [0, -18]);
-      drawSpot(ctx, pSgA, '#4f46e5', 'SG_A', [-28, 18]);
-      drawSpot(ctx, pSgB, '#4f46e5', 'SG_B', [28, 18]);
+      drawSpot(ctx, pMid, '#4f46e5', 'Hinge (S–S)', [0, 20]);
       drawSpot(ctx, pCdrB, '#e68a00', 'CDR B', [0, -18]);
 
-      const mx = (pSgA.x + pSgB.x) / 2;
-      const my = (pSgA.y + pSgB.y) / 2 - 22;
+      const midAng = angA + diff / 2;
+      const lx = pMid.x + Math.cos(midAng) * (arcR + 28);
+      const ly = pMid.y + Math.sin(midAng) * (arcR + 28);
       const label = metrics.dihedral !== null ? `Binder Angle: ${metrics.dihedral.toFixed(1)}°` : 'Binder Angle N/A';
-      drawPill(ctx, mx, my, label, '#4f46e5', '#ffffff');
+      drawPill(ctx, lx, ly, label, '#4f46e5', '#ffffff');
     }
   }
 
