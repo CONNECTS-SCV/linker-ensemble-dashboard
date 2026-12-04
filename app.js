@@ -609,6 +609,7 @@
     $('m-cdr-dist').textContent = `${m.pairDist.toFixed(1)} Å`;
     $('m-arm-a').textContent = `${m.armA.toFixed(1)} Å`;
     $('m-arm-b').textContent = `${m.armB.toFixed(1)} Å`;
+    $('m-dihedral').textContent = m.dihedral !== null ? `${m.dihedral.toFixed(1)}°` : 'N/A';
 
     document.querySelectorAll('.rep-item').forEach((el) => {
       const idx = Number(el.dataset.repIdx);
@@ -769,6 +770,17 @@
       ],
       { min: 20, max: 130, selectedVals: [selMet?.armA, selMet?.armB], unit: 'Å' }
     );
+
+    state.densityDihMeta = window.DashboardPlots.drawSmoothDensity(
+      $('canvas-hist-dih'),
+      [{
+        values: dihVals,
+        stroke: '#4f46e5',
+        fillTop: 'rgba(79, 70, 229, 0.24)',
+        fillBottom: 'rgba(79, 70, 229, 0.02)',
+      }],
+      { min: -180, max: 180, bandwidth: 16, selectedVals: [selMet?.dihedral], unit: '°', modelsWithVals: dihPairs }
+    );
   }
 
   // ---- Compare Tab (N-Linker Scalable) ----
@@ -834,6 +846,7 @@
 
     window.DashboardPlots.drawCompareOverlay($('cmp-pair-dist'), pairSeries, { min: 0, max: 200, unit: 'Å' });
     window.DashboardPlots.drawCompareOverlay($('cmp-arm-b'), armBSeries, { min: 20, max: 130, unit: 'Å' });
+    window.DashboardPlots.drawCompareOverlay($('cmp-dihedral'), dihSeries, { min: -180, max: 180, unit: '°', bandwidth: 16 });
 
     // Dynamic responsive grid of XY spatial cards (1 card per active linker, shared bounds)
     const grid = $('compare-spatial-grid');
@@ -1073,6 +1086,7 @@
       });
     };
     bindDensityClick('canvas-hist-pair', () => state.densityPairMeta);
+    bindDensityClick('canvas-hist-dih', () => state.densityDihMeta);
 
     // Interactive Metric Cards -> live 3D spot-to-spot dashed line on Mol*!
     document.querySelectorAll('.interactive-metric').forEach((card) => {
@@ -1200,8 +1214,8 @@
           box: [14.0, 5.5, 65.8, 4.8],
         },
         {
-          n: 6, title: '하단 거리 지표 바 (3D 점선 표시)',
-          desc: 'A–B 거리, Arm A, Arm B에 마우스를 올리면 중앙 3D 구조 위에 실제 스팟 간 점선과 거리가 실시간 표시되며, 클릭하면 회전 중에도 고정됩니다.',
+          n: 6, title: '하단 거리·각도 지표 바 (3D 점선 표시)',
+          desc: 'A–B 거리, Arm A, Arm B, Binder Angle에 마우스를 올리면 중앙 3D 구조 위에 실제 스팟 간 점선과 각도 축이 실시간 표시되며, 클릭하면 회전 중에도 고정됩니다.',
           box: [14.0, 94.5, 65.8, 5.0],
         },
         {

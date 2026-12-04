@@ -227,27 +227,27 @@
       ctx.restore();
 
       // Dashed arms + solid S-S rotation axis
-      drawDashedSegment(ctx, pCdrA, pSgA, '#0d9488', dashOffset, 2.4);
-      drawDashedSegment(ctx, pSgB, pCdrB, '#e11d48', dashOffset, 2.4);
+      drawDashedSegment(ctx, pCdrA, pSgA, '#6838b8', dashOffset, 2.4);
+      drawDashedSegment(ctx, pSgB, pCdrB, '#e68a00', dashOffset, 2.4);
 
       ctx.save();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 6.5;
       ctx.beginPath(); ctx.moveTo(pSgA.x, pSgA.y); ctx.lineTo(pSgB.x, pSgB.y); ctx.stroke();
-      ctx.strokeStyle = '#7c3aed';
+      ctx.strokeStyle = '#4f46e5';
       ctx.lineWidth = 3.8;
       ctx.beginPath(); ctx.moveTo(pSgA.x, pSgA.y); ctx.lineTo(pSgB.x, pSgB.y); ctx.stroke();
       ctx.restore();
 
-      drawSpot(ctx, pCdrA, '#0d9488', '1. CDR A', [0, -18]);
-      drawSpot(ctx, pSgA, '#7c3aed', '2. SG_A', [-32, 18]);
-      drawSpot(ctx, pSgB, '#7c3aed', '3. SG_B', [32, 18]);
-      drawSpot(ctx, pCdrB, '#e11d48', '4. CDR B', [0, -18]);
+      drawSpot(ctx, pCdrA, '#6838b8', 'CDR A', [0, -18]);
+      drawSpot(ctx, pSgA, '#4f46e5', 'SG_A', [-28, 18]);
+      drawSpot(ctx, pSgB, '#4f46e5', 'SG_B', [28, 18]);
+      drawSpot(ctx, pCdrB, '#e68a00', 'CDR B', [0, -18]);
 
       const mx = (pSgA.x + pSgB.x) / 2;
       const my = (pSgA.y + pSgB.y) / 2 - 22;
-      const label = metrics.dihedral !== null ? `4점 이면각: ${metrics.dihedral.toFixed(1)}°` : '이면각 N/A';
-      drawPill(ctx, mx, my, label, '#7c3aed', '#ffffff');
+      const label = metrics.dihedral !== null ? `Binder Angle: ${metrics.dihedral.toFixed(1)}°` : 'Binder Angle N/A';
+      drawPill(ctx, mx, my, label, '#4f46e5', '#ffffff');
     }
   }
 
@@ -470,6 +470,9 @@
       } else if (highlightMetric === 'armB') {
         ctx.strokeStyle = '#e68a00'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(sgB.x, sgB.y); ctx.lineTo(sxB, syB); ctx.stroke();
+      } else if (highlightMetric === 'dihedral') {
+        ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(sxA, syA); ctx.lineTo(sgA.x, sgA.y); ctx.lineTo(sgB.x, sgB.y); ctx.lineTo(sxB, syB); ctx.stroke();
       } else {
         ctx.strokeStyle = '#2563eb'; ctx.lineWidth = highlightMetric === 'pair' ? 2.6 : 1.7;
         ctx.beginPath(); ctx.moveTo(sxA, syA); ctx.lineTo(sxB, syB); ctx.stroke();

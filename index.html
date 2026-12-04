@@ -170,6 +170,10 @@
             <span class="mp-label">Arm B</span>
             <span class="mp-val" id="m-arm-b" style="color:var(--arm-b)">-</span>
           </button>
+          <button type="button" class="metric-pill interactive-metric" data-metric="dihedral" title="마우스 오버: 3D Binder Angle 축 표시 / 클릭: 고정">
+            <span class="mp-label">Binder Angle</span>
+            <span class="mp-val" id="m-dihedral" style="color:#4f46e5">-</span>
+          </button>
           <span class="mp-tip">마우스 오버 시 3D 점선 표시 · 클릭 시 고정</span>
         </div>
       </section>
@@ -209,6 +213,16 @@
             <canvas id="canvas-hist-arms"></canvas>
           </div>
         </section>
+
+        <section class="card card-density">
+          <div class="card-header">
+            <span class="card-title">Binder Angle (°)</span>
+            <span class="rep-badge" id="stat-dihedral">[-180°, 180°)</span>
+          </div>
+          <div class="plot-wrap">
+            <canvas id="canvas-hist-dih"></canvas>
+          </div>
+        </section>
       </aside>
     </div>
   </main>
@@ -234,6 +248,14 @@
             </div>
             <div class="plot-wrap">
               <canvas id="cmp-arm-b"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Binder Angle (°)</span>
+            </div>
+            <div class="plot-wrap">
+              <canvas id="cmp-dihedral"></canvas>
             </div>
           </div>
         </div>
